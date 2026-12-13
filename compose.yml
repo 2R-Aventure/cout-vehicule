@@ -6,7 +6,7 @@
 #   git pull && docker compose up -d --build
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     container_name: calmob-db
     restart: unless-stopped
     environment:
@@ -16,7 +16,7 @@ services:
     mem_limit: ${DB_MEM_LIMIT:-256m}
     volumes:
       # postgres:18+ — montage à /var/lib/postgresql, le cluster vit dans
-      # ./db/18/docker (cf. docker-library/postgres#1259)
+      # ./db/<major>/docker (cf. docker-library/postgres#1259)
       - ./db:/var/lib/postgresql
       # init.sql ne s'exécute qu'à la création du cluster (./db vide)
       - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
