@@ -76,9 +76,9 @@ docker compose exec -T db pg_dump -U calmob calmob | gzip > calmob-$(date +%F).s
 
 - `db/init.sql` ne s'exécute **qu'à la création** du cluster (`./db` vide) —
   pour le rejouer, dump → `mv db db.old` → `up -d` → restore.
-- `postgres:18+` : le cluster vit dans `./db/18/docker` (montage
+- `postgres:18+` : le cluster vit dans `./db/<major>/docker` (montage
   `/var/lib/postgresql`) — un upgrade de majeure = dump/restore dans un
-  nouveau `./db`, pas un changement de tag.
+  nouveau `./db/<major>`, pas un changement de tag.
 - `POST /snapshots` est public (même exposition que l'ancienne clé publishable,
   sans la clé). Validation minimale + cap 512 Ko côté serveur ; un middleware
   `ratelimit` Traefik peut être ajouté si nécessaire.
