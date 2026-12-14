@@ -74,6 +74,10 @@ docker compose exec -T db pg_dump -U calmob calmob | gzip > calmob-$(date +%F).s
 
 ## Notes
 
+- Backoffice API : `/admin/api/snapshots` (liste, `?latest=1`, `limit`,
+  `offset`), `/admin/api/filters` (AOM et mois distincts pour les selects),
+  `/admin/api/export.{csv,json}` — tous acceptent `aom`, `month=YYYY-MM`
+  (bornes Europe/Paris) et `consent=aom`.
 - `db/init.sql` ne s'exécute **qu'à la création** du cluster (`./db` vide) —
   pour le rejouer, dump → `mv db db.old` → `up -d` → restore.
 - `postgres:18+` : le cluster vit dans `./db/<major>/docker` (montage

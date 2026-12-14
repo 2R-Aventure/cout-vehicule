@@ -114,7 +114,13 @@ stack `.env` on leto). Snapshot list (option "latest per session"),
 per-row JSON detail, CSV/JSON export (`;`-delimited CSV with UTF-8 BOM,
 Excel-FR friendly; the `payload` JSON is exploded into one column per
 field — dot paths like `inputs.nb_sal`, `results.grand`, `contact.email`,
-`eco.sl_velo.net`).
+`eco.sl_velo.net`). List and exports can be filtered by **AOM** (exact
+name), **month** (`YYYY-MM`, Europe/Paris boundaries) and **consent**
+(`consent=aom` → only `consent_aom` rows) — e.g.
+`/admin/api/export.csv?aom=Bordeaux+Métropole&month=2026-11&consent=aom`.
+Filters mirror to the page URL (`/admin/?aom=…&month=…`) for bookmarkable
+per-AOM monthly exports, and the export filename embeds them
+(`calmob-snapshots-2026-11-bordeaux-metropole-<date>.csv`).
 
 ### Setup (leto)
 
