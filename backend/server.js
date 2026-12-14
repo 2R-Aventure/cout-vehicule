@@ -166,28 +166,58 @@ async function postSnapshot(req, res, headers) {
 const LIST_COLS = "id, session_id, created_at, email, code_postal, aom, secteur, nb_sal, grand_total, consent_aom, consent_nl";
 const FULL_COLS = LIST_COLS + ", updated_at, payload";
 
-const latestQuery = (cols) =>
-  `select * from (select distinct on (session_id) ${cols} from calmob_snapshots
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+// Filtres backoffice : ?aom=<nom exact>&month=YYYY-MM&consent=aom
+// → { where, params } prêts à concaténer dans les requêtes list/export.
+// Le mois est borné en heure de Paris (un snapshot 31/10 23:30 UTC = novembre).
+function parseFilters(u) {
+  const conds = [];
+  const params = [];
+  const aom = (u.searchParams.get("aom") || "").trim();
+  if (aom) {
+    params.push(aom.slice(0, 300));
+    conds.push(`aom = $${params.length}`);
+  }
+  const month = u.searchParams.get("month") || "";
+  if (MONTH_RE.test(month)) {
+    params.push(`${month}-01`);
+    conds.push(`created_at >= $${params.length}::timestamp at time zone 'Europe/Paris'`);
+    conds.push(`created_at < ($${params.length}::timestamp + interval '1 month') at time zone 'Europe/Paris'`);
+  }
+  if (u.searchParams.get("consent") === "aom") conds.push("consent_aom is true");
+  return { where: conds.length ? " where " + conds.join(" and ") : "", params };
+}
+
+const latestQuery = (cols, where = "") =>
+  `select * from (select distinct on (session_id) ${cols} from calmob_snapshots${where}
    order by session_id, created_at desc) t order by created_at desc`;
 
 async function listSnapshots(u) {
   const latest = u.searchParams.get("latest") === "1";
+  const { where, params } = parseFilters(u);
   const limit = Math.min(parseInt(u.searchParams.get("limit") || "500", 10) || 500, 2000);
   const offset = Math.max(parseInt(u.searchParams.get("offset") || "0", 10) || 0, 0);
-  const sql = latest ? `${latestQuery(LIST_COLS)} limit $1 offset $2`
-    : `select ${LIST_COLS} from calmob_snapshots order by created_at desc limit $1 offset $2`;
-  const countSql = latest
+  const p = params.length;
+  const sql = (latest ? latestQuery(LIST_COLS, where)
+    : `select ${LIST_COLS} from calmob_snapshots${where} order by created_at desc`)
+    + ` limit $${p + 1} offset $${p + 2}`;
+  const countSql = (latest
     ? "select count(distinct session_id) as n from calmob_snapshots"
-    : "select count(*) as n from calmob_snapshots";
-  const [rows, cnt] = await Promise.all([pool.query(sql, [limit, offset]), pool.query(countSql)]);
+    : "select count(*) as n from calmob_snapshots") + where;
+  const [rows, cnt] = await Promise.all([
+    pool.query(sql, [...params, limit, offset]),
+    pool.query(countSql, params)
+  ]);
   return { count: +cnt.rows[0].n, rows: rows.rows };
 }
 
 async function exportRows(u) {
   const latest = u.searchParams.get("latest") === "1";
-  const sql = latest ? latestQuery(FULL_COLS)
-    : `select ${FULL_COLS} from calmob_snapshots order by created_at desc`;
-  return (await pool.query(sql)).rows;
+  const { where, params } = parseFilters(u);
+  const sql = latest ? latestQuery(FULL_COLS, where)
+    : `select ${FULL_COLS} from calmob_snapshots${where} order by created_at desc`;
+  return (await pool.query(sql, params)).rows;
 }
 
 const csvCell = (v) => {
@@ -217,6 +247,20 @@ function flatten(v, prefix, out) {
   }
 }
 
+const slug = (s) => s.normalize("NFD").replace(/\p{M}/gu, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+// Suffixe du nom de fichier d'export reflétant les filtres actifs :
+// "-2026-11-bordeaux-metropole" — vide sans filtre.
+function exportTag(u) {
+  const parts = [];
+  const month = u.searchParams.get("month") || "";
+  const aom = (u.searchParams.get("aom") || "").trim();
+  if (MONTH_RE.test(month)) parts.push(month);
+  if (aom) parts.push(slug(aom).slice(0, 60));
+  return parts.length ? "-" + parts.join("-") : "";
+}
+
 async function adminApi(req, res, u) {
   if (req.method !== "GET") return json(res, 405, { error: "method not allowed" });
   const p = u.pathname;
@@ -230,13 +274,22 @@ async function adminApi(req, res, u) {
     }
     return json(res, 200, await listSnapshots(u));
   }
+  if (p === "/admin/api/filters") {
+    const [aoms, months] = await Promise.all([
+      pool.query("select distinct aom from calmob_snapshots where aom is not null order by 1"),
+      pool.query(`select distinct to_char(created_at at time zone 'Europe/Paris', 'YYYY-MM') as m
+                  from calmob_snapshots order by m desc`)
+    ]);
+    return json(res, 200, { aoms: aoms.rows.map((r) => r.aom), months: months.rows.map((r) => r.m) });
+  }
   if (p === "/admin/api/export.json" || p === "/admin/api/export.csv") {
     const rows = await exportRows(u);
     const stamp = new Date().toISOString().slice(0, 10);
+    const base = `calmob-snapshots${exportTag(u)}-${stamp}`;
     if (p.endsWith(".json")) {
       return send(res, 200, JSON.stringify(rows, null, 2), {
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="calmob-snapshots-${stamp}.json"`
+        "Content-Disposition": `attachment; filename="${base}.json"`
       });
     }
     const flats = rows.map((r) => { const f = {}; flatten(r.payload, "", f); return f; });
@@ -251,7 +304,7 @@ async function adminApi(req, res, u) {
     ];
     return send(res, 200, "\uFEFF" + lines.join("\r\n"), {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="calmob-snapshots-${stamp}.csv"`
+      "Content-Disposition": `attachment; filename="${base}.csv"`
     });
   }
   return json(res, 404, { error: "not found" });

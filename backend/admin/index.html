@@ -11,6 +11,15 @@
 <header class="top">
   <h1>CalMob — Backoffice</h1>
   <div class="actions">
+    <select id="f_aom" aria-label="Filtrer par AOM">
+      <option value="">Toutes les AOM</option>
+    </select>
+    <select id="f_month" aria-label="Filtrer par mois">
+      <option value="">Tous les mois</option>
+    </select>
+    <label class="chk" for="f_consent">
+      <input type="checkbox" id="f_consent"> Consent. AOM uniquement
+    </label>
     <label class="chk" for="latest">
       <input type="checkbox" id="latest"> Dernier snapshot par session
     </label>
