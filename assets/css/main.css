@@ -1148,11 +1148,78 @@ input[type=range]::-webkit-slider-thumb {
 }
 
 .tab-pnl {
-  display: none
+  display: block;
+  margin-bottom: 4px
 }
 
 .tab-pnl.active {
   display: block
+}
+
+/* Bilan — sections repliables (remplace les anciens onglets) */
+.bilan-section {
+  scroll-margin-top: 56px
+}
+
+.bilan-section-hdr {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--v);
+  padding: 10px 0 6px;
+  border-top: 2px solid var(--bd);
+  margin-top: 4px;
+  cursor: pointer;
+  user-select: none
+}
+
+.bilan-section-body {
+  overflow: hidden;
+  transition: max-height .35s ease
+}
+
+.bilan-section-body.collapsed {
+  max-height: 0
+}
+
+.bilan-chev {
+  margin-left: auto;
+  transition: transform .25s;
+  font-size: .8rem
+}
+
+.bilan-chev.up {
+  transform: rotate(180deg)
+}
+
+/* Répartition visuelle des coûts (bilan) */
+.totals-breakdown {
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 4px;
+  border: 1px solid var(--bd)
+}
+
+/* Petits champs numériques accolés aux sliders (parts modales, flotte) */
+.fl-num {
+  width: 52px;
+  border: 1.5px solid var(--bd);
+  border-radius: 7px;
+  padding: 3px 6px;
+  font-size: .82rem;
+  font-family: 'Asap', sans-serif;
+  text-align: right;
+  color: var(--v);
+  font-weight: 600;
+  background: #fff
+}
+
+.fl-num:focus {
+  outline: 2px solid var(--t);
+  border-color: var(--t)
 }
 
 .tsb {
@@ -1243,6 +1310,7 @@ input[type=range]::-webkit-slider-thumb {
   .br,
   .np,
   .tab-bar,
+  .bilan-section-hdr,
   .eco-slider-row,
   .eco-tools-links {
     display: none !important
@@ -1255,8 +1323,10 @@ input[type=range]::-webkit-slider-thumb {
   }
 
   .tab-pnl,
+  .bilan-section-body,
   .eco-body {
-    display: block !important
+    display: block !important;
+    max-height: none !important
   }
 
   .card,
@@ -1491,4 +1561,79 @@ input[type=range]::-webkit-slider-thumb {
   #brevo_toast {
     transition: none
   }
+}
+/* Ressources locales (plan d'action) */
+.eco-tool-link.local {
+  background: #f0faf9;
+  border-color: var(--t);
+  color: var(--v);
+  font-weight: 600
+}
+
+.eco-tool-link.local::before {
+  content: "\1F4CD";
+  font-size: .75rem;
+  margin-right: 2px
+}
+
+.eco-tool-link.local:hover {
+  background: var(--v);
+  color: #fff;
+  border-color: var(--v)
+}
+
+.eco-tools-sep {
+  font-size: .68rem;
+  font-weight: 700;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin: 6px 0 3px;
+  padding-left: 2px
+}
+
+.eco-item.secondary {
+  opacity: .45;
+  filter: grayscale(50%);
+  border-style: dashed
+}
+
+/* Ressources locales dans les axes d'action */
+.aom-local-wrap {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  background: #f0faf9;
+  border: 1.5px solid var(--t);
+  border-radius: 8px
+}
+
+.aom-local-label {
+  font-size: .66rem;
+  font-weight: 700;
+  color: var(--t);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: 5px
+}
+
+.aom-lnk-local {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: #fff;
+  border: 1.5px solid var(--t);
+  border-radius: 20px;
+  color: var(--v);
+  font-size: .75rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all .2s
+}
+
+.aom-lnk-local:hover {
+  background: var(--v);
+  color: #fff;
+  border-color: var(--v);
+  text-decoration: none
 }

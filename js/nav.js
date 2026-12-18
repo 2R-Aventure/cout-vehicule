@@ -29,9 +29,33 @@ export function goTo(n) {
   navTo(n);
 }
 
+// ─── BILAN — sections repliables (remplace les anciens onglets) ────────────────
+export function scrollToSection(id) {
+  const ids = ["bs0", "bs1", "bs2", "bs3", "bs4"];
+  const idx = ids.indexOf(id);
+  const body = document.getElementById("body_" + id);
+  const chev = document.getElementById("chev_" + id);
+  if (body && body.classList.contains("collapsed")) {
+    body.classList.remove("collapsed");
+    if (chev) chev.classList.add("up");
+  }
+  document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  const el = document.getElementById(id);
+  if (el && el.scrollIntoView) setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+}
+
+export function toggleBilanSection(id) {
+  const body = document.getElementById("body_" + id);
+  const chev = document.getElementById("chev_" + id);
+  if (!body) return;
+  body.classList.toggle("collapsed");
+  if (chev) chev.classList.toggle("up");
+}
+
+// Legacy : les anciens onglets pointent désormais vers les sections
 export function showTab(n) {
-  document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === n));
-  document.querySelectorAll(".tab-pnl").forEach((p, i) => p.classList.toggle("active", i === n));
+  const ids = ["bs0", "bs1", "bs2", "bs3", "bs4"];
+  if (ids[n]) scrollToSection(ids[n]);
 }
 
 export function togAcc(h) {

@@ -99,6 +99,14 @@
   </div>
 
   <div class="scr" id="sc1">
+    <div class="al al-i" style="font-size:.78rem;margin-bottom:10px">
+      <span class="al-ico">📍</span>
+      <span><strong>Ces champs correspondent à un seul site employeur.</strong> Si votre structure compte plusieurs
+        sites, réalisez le calcul séparément pour chacun. Les réponses peuvent être estimées : les moyennes nationales
+        sont là pour vous donner des approximations si vous ne disposez pas des données précises. <strong>Tous les
+          montants affichés sont annuels.</strong> Si vous ne connaissez pas un chiffre, laissez la valeur pré-remplie
+        — elle correspond aux moyennes nationales 2024 et donne une estimation fiable.</span>
+    </div>
     <div class="pbw">
       <div class="pb" style="width:17%"></div>
     </div>
@@ -113,7 +121,7 @@
           </span>
           <span class="sv" id="nb_sal_v">50</span>
         </div>
-        <input type="range" id="nb_sal_r" min="0" max="500" value="50" step="1" aria-label="Nombre de salariés">
+        <input type="range" id="nb_sal_r" min="0" max="5000" value="50" step="10" aria-label="Nombre de salariés">
         <div style="margin-top:5px;display:flex;align-items:center;gap:8px">
           <label class="ns" for="nb_sal_n">Valeur précise :</label>
           <input type="number" id="nb_sal_n" value="50" min="0" max="5000"
@@ -143,7 +151,8 @@
             <option value="ind">Industrie / Logistique</option>
             <option value="com">Commerce / Distribution</option>
             <option value="btp">BTP / Construction</option>
-            <option value="pub">Public / Associatif</option>
+            <option value="pub">Fonction publique (État, Territorial, Hospitalier)</option>
+            <option value="asso">Associatif / ESS</option>
           </select>
         </div>
         <div class="fg">
@@ -171,7 +180,8 @@
         <span class="tw"><span class="ti">?</span><span class="tb">Le versement mobilité est une cotisation patronale
             obligatoire dès 11 salariés. Il finance les transports en commun de votre autorité organisatrice de
             mobilité. Calcul : Masse salariale brute annuelle × taux. Même si vous êtes peu desservi par les
-            transports en commun, vous le versez.</span></span>
+            transports en commun, vous le versez. Cette somme est prélevée au fil des mois sur chaque fiche de
+            paie.</span></span>
         — <span id="vm_aom_s" style="font-weight:400;font-size:.79rem"></span>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:9px">
@@ -206,6 +216,7 @@
           target="_blank" style="color:var(--t)">→ Vérifier le taux sur URSSAF</a>
       </div>
     </div>
+    <div id="vmrr_banner" style="margin-top:8px"></div>
     <div id="oblig0"></div>
     <div class="br"><button class="btn btn-p" data-goto="2">Suivant →</button></div>
   </div>
@@ -220,40 +231,78 @@
         déplacements utilisant un mode de transport particulier (voiture, vélo, transports en commun, marche…) par
         rapport au nombre total de déplacements — ici pour les trajets domicile/travail et les déplacements
         professionnels.</div>
-      <p style="font-size:.75rem;color:#999;margin-bottom:10px">Curseurs auto-rééquilibrés à 100%. <em>Données
-          nationales 2024 — <a href="https://www.insee.fr/fr/outil-interactif/5367857/tableau/80_AMN/84_MOB"
+      <p style="font-size:.75rem;color:#999;margin-bottom:10px">Saisissez vos parts modales — le total reste
+        automatiquement à 100%. <strong>Conseil :</strong> saisissez les % un par un dans les champs numériques (plutôt
+        que les curseurs) pour faciliter la saisie. <em>Données nationales INSEE RP2022 — <a
+            href="https://mobilites-durables.transports.gouv.fr/indicateurs/deplacements-domicile-travail/"
             target="_blank" style="color:inherit;text-decoration:underline dotted"
-            title="Enquête INSEE — Mobilités des personnes">source INSEE ↗</a></em></p>
+            title="Ministère des Transports — Indicateurs déplacements domicile-travail">source Ministère des
+            Transports ↗</a></em></p>
+      <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:8px;gap:6px;font-size:.76rem">
+        <span style="color:#888">Total&nbsp;:</span>
+        <span id="pm_total_badge"
+          style="font-weight:700;padding:2px 10px;border-radius:12px;background:var(--vc);color:var(--v)">100%</span>
+      </div>
       <div class="fl-row"><span class="fl-lbl" id="pm_voit_l">🚗 Voiture seule</span><input type="range" id="pm_voit"
-          min="0" max="100" value="70" step="1" aria-labelledby="pm_voit_l"><span class="fl-pct"
-          id="pm_voit_v">70%</span></div>
+          min="0" max="100" value="69" step="1" aria-labelledby="pm_voit_l"><input type="number" class="fl-num"
+          id="pm_voit_n" min="0" max="100" value="69" aria-label="Voiture seule, pourcentage"><span
+          style="font-size:.8rem">%</span></div>
       <div class="fl-row"><span class="fl-lbl" id="pm_tc_l">🚌 Transport en commun</span><input type="range" id="pm_tc"
-          min="0" max="100" value="20" step="1" aria-labelledby="pm_tc_l"><span class="fl-pct" id="pm_tc_v">20%</span>
-      </div>
+          min="0" max="100" value="15" step="1" aria-labelledby="pm_tc_l"><input type="number" class="fl-num"
+          id="pm_tc_n" min="0" max="100" value="15" aria-label="Transport en commun, pourcentage"><span
+          style="font-size:.8rem">%</span></div>
       <div class="fl-row"><span class="fl-lbl" id="pm_velo_l">🚲 Vélo</span><input type="range" id="pm_velo" min="0"
-          max="100" value="4" step="1" aria-labelledby="pm_velo_l"><span class="fl-pct" id="pm_velo_v">4%</span></div>
+          max="100" value="4" step="1" aria-labelledby="pm_velo_l"><input type="number" class="fl-num" id="pm_velo_n"
+          min="0" max="100" value="4" aria-label="Vélo, pourcentage"><span style="font-size:.8rem">%</span></div>
       <div class="fl-row"><span class="fl-lbl" id="pm_cov_l">🤝 Covoiturage</span><input type="range" id="pm_cov"
-          min="0" max="100" value="4" step="1" aria-labelledby="pm_cov_l"><span class="fl-pct" id="pm_cov_v">4%</span>
-      </div>
+          min="0" max="100" value="4" step="1" aria-labelledby="pm_cov_l"><input type="number" class="fl-num"
+          id="pm_cov_n" min="0" max="100" value="4" aria-label="Covoiturage, pourcentage"><span
+          style="font-size:.8rem">%</span></div>
       <div class="fl-row"><span class="fl-lbl" id="pm_aut_l">🚶 Autres</span><input type="range" id="pm_aut" min="0"
-          max="100" value="2" step="1" aria-labelledby="pm_aut_l"><span class="fl-pct" id="pm_aut_v">2%</span></div>
+          max="100" value="8" step="1" aria-labelledby="pm_aut_l"><input type="number" class="fl-num" id="pm_aut_n"
+          min="0" max="100" value="8" aria-label="Autres, pourcentage"><span style="font-size:.8rem">%</span></div>
       <div id="modal_tips" class="al al-i" style="display:none;margin-top:7px;font-size:.75rem"></div>
     </div>
     <div class="card">
       <div class="ct">📍 Distance domicile–travail</div>
       <div class="sg">
-        <div class="sl"><span>Distance moyenne aller (km)</span><span class="sv" id="dist_v">12 km</span></div>
-        <input type="range" id="dist_r" min="0" max="60" value="12" step="1" aria-label="Distance moyenne aller en km">
+        <div class="sl"><span>Distance domicile-travail moyenne (km)</span></div>
+        <div style="margin-top:5px;display:flex;align-items:center;gap:8px"><input type="number" id="dist_n" value="12"
+            min="0" max="200" step="1" aria-label="Distance domicile-travail moyenne en km"
+            style="width:90px;padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:.87rem;font-family:'Asap',sans-serif;color:#1a1a1a;background:var(--cr)"><span
+            class="ns">km (aller) — Nationale 2024 : 12 km</span><input type="hidden" id="dist_r" value="12"></div>
         <div class="ns" style="margin-top:3px">📊 Moyenne nationale 2024 : 12 km (aller)</div>
       </div>
       <div id="dist_tip" class="al al-i" style="font-size:.75rem"></div>
     </div>
     <div class="card">
+      <div class="ct">🚉 Desserte ferroviaire
+        <span class="tw"><span class="ti">?</span><span class="tb">Une gare de rabattement à moins de 5&nbsp;km du
+            <strong>site concerné par cet outil</strong> (lieu de travail) permet de combiner vélo + train, notamment
+            pour des distances de 15 à 60&nbsp;km. Ce levier réduit la dépendance automobile sur les trajets longue
+            distance.</span></span>
+      </div>
+      <div class="sg">
+        <div class="sl"><span style="font-size:.85rem;font-weight:500">Le site concerné est-il à moins de 5&nbsp;km
+            d’une gare de rabattement&nbsp;?</span></div>
+        <select id="gare_rb"
+          style="margin-top:6px;padding:6px 10px;border:1.5px solid var(--bd);border-radius:7px;font-size:.85rem;background:var(--cr);color:var(--tx);width:100%">
+          <option value="ne_sait_pas">Je ne sais pas</option>
+          <option value="oui">Oui — gare à moins de 5&nbsp;km</option>
+          <option value="non">Non — pas de gare à proximité</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
       <div class="ct">🏠 Télétravail</div>
       <div class="sg">
-        <div class="sl"><span>% de salariés en télétravail</span><span class="sv" id="tt_pct_v">0%</span></div>
+        <div class="sl"><span>% de la population éligible au télétravail qui l'utilise effectivement<span
+              class="tw"><span class="ti">?</span><span class="tb">Indiquer le pourcentage de salariés
+                <strong>éligibles</strong> au télétravail qui l'utilisent réellement (et non la part de l'ensemble des
+                salariés). Ex. : si 60% de vos salariés sont éligibles et que 80% d'entre eux télétravaillent, indiquez
+                80%.</span></span></span><span class="sv" id="tt_pct_v">0%</span></div>
         <input type="range" id="tt_pct_r" min="0" max="100" value="0" step="5"
-          aria-label="Pourcentage de salariés en télétravail">
+          aria-label="Pourcentage de salariés éligibles utilisant le télétravail">
       </div>
       <div class="sg">
         <div class="sl"><span>Jours télétravail / semaine / personne</span><span class="sv" id="tt_j_v">1 j</span>
@@ -281,12 +330,11 @@
     <div class="card">
       <div class="ct">🚗 Flotte de véhicules <span class="ct-sub">(fonctions + service)</span></div>
       <div class="sg">
-        <div class="sl"><span>Nombre de véhicules</span><span class="sv" id="nb_veh_v">5</span></div>
-        <input type="range" id="nb_veh_r" min="0" max="200" value="5" step="1" aria-label="Nombre de véhicules">
+        <div class="sl"><span>Nombre de véhicules</span></div>
         <div style="margin-top:4px;display:flex;align-items:center;gap:8px">
-          <label class="ns" for="nb_veh_n">Valeur précise :</label>
-          <input type="number" id="nb_veh_n" value="5" min="0" aria-label="Nombre de véhicules, valeur précise"
-            style="width:73px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;font-family:'Asap',sans-serif;color:#4D4D4D;background:#fff">
+          <input type="number" id="nb_veh_n" value="5" min="0" aria-label="Nombre de véhicules"
+            style="width:90px;padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:.87rem;font-family:'Asap',sans-serif;color:#1a1a1a;background:var(--cr)">
+          <input type="hidden" id="nb_veh_r" value="5">
           <span class="ns">📊 Référence : ~1 véhicule / 10 salariés</span>
         </div>
       </div>
@@ -298,18 +346,27 @@
         </div>
       </div>
       <div style="font-size:.73rem;font-weight:600;color:var(--v);margin-bottom:6px">Répartition de la flotte <span
-          style="font-weight:400;color:#bbb">— auto-rééquilibrée</span></div>
+          style="font-weight:400;color:#bbb">— mode suivant ajusté</span></div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:8px;gap:6px;font-size:.76rem">
+        <span style="color:#888">Total&nbsp;:</span>
+        <span id="fl_total_badge"
+          style="font-weight:700;padding:2px 10px;border-radius:12px;background:var(--vc);color:var(--v)">100%</span>
+      </div>
       <div class="fl-row"><span class="fl-lbl" id="pct_e_l">⛽ Essence</span><input type="range" id="pct_e" min="0"
-          max="100" value="46.7" step="0.1" aria-labelledby="pct_e_l"><span class="fl-pct" id="pct_e_v">46.7%</span>
-      </div>
+          max="100" value="46.7" step="0.1" aria-labelledby="pct_e_l"><input type="number" class="fl-num" id="pct_e_n"
+          min="0" max="100" value="47" aria-label="Essence, pourcentage"><span style="font-size:.8rem">%</span></div>
       <div class="fl-row"><span class="fl-lbl" id="pct_d_l">🛢️ Diesel</span><input type="range" id="pct_d" min="0"
-          max="100" value="48.3" step="0.1" aria-labelledby="pct_d_l"><span class="fl-pct" id="pct_d_v">48.3%</span>
-      </div>
+          max="100" value="48.3" step="0.1" aria-labelledby="pct_d_l"><input type="number" class="fl-num" id="pct_d_n"
+          min="0" max="100" value="48" aria-label="Diesel, pourcentage"><span style="font-size:.8rem">%</span></div>
       <div class="fl-row"><span class="fl-lbl" id="pct_el_l">⚡ Électrique</span><input type="range" id="pct_el" min="0"
-          max="100" value="5.0" step="0.1" aria-labelledby="pct_el_l"><span class="fl-pct" id="pct_el_v">5.0%</span>
-      </div>
+          max="100" value="5.0" step="0.1" aria-labelledby="pct_el_l"><input type="number" class="fl-num" id="pct_el_n"
+          min="0" max="100" value="5" aria-label="Électrique, pourcentage"><span style="font-size:.8rem">%</span></div>
       <div style="font-size:.7rem;color:#999;margin-top:4px;font-style:italic">Référence : Peugeot 208 — coût réel
         +35% vs barème kilométrique (péages, amendes, gestion)</div>
+      <div class="al al-i" style="font-size:.74rem;margin-top:5px"><span class="al-ico">💡</span><span>Les montants de
+          <strong>l'avantage en nature des véhicules de fonction</strong> (évalué selon le barème fiscal ou les
+          dépenses réelles) ne sont <strong>pas inclus</strong> dans ce calcul de coût de flotte — ils relèvent de la
+          gestion de la paie.</span></div>
       <div id="vtfe_ob" class="ob" style="display:none;margin-top:7px;font-size:.76rem">
         <strong>⚖️ Obligation de verdissement de flotte (+100 véhicules y.c. cyclomoteurs) :</strong><br>
         🟡 10% depuis jan. 2022 · 🟠 20% depuis 2024 · 🔴 40% en 2027 · 🔴 70% en 2030<br>
@@ -324,41 +381,89 @@
 
     <div class="card">
       <div class="ct">🅿️ Parking
-        <span class="tw"><span class="ti">?</span><span class="tb">Surface : 2 000–5 000 €/place. Silo : 11 000–15 000
-            €/place. Souterrain : 20 000–30 000 €/place. Amorti sur 20 ans + entretien. Loué : 50–250 €/mois/place
-            selon ville.</span></span>
+        <span class="tw"><span class="ti">?</span><span class="tb">Surface : 4 000 €/place (<a
+              href="https://www.ademe.fr/expertises/mobilite-transports/passer-a-laction/stationnement/stationnement-et-espace-public/"
+              target="_blank">ADEME</a>). Silo : 17 000 €/place. Souterrain : 30 000 €/place (<a
+              href="https://www.cerema.fr/fr/actualites/stationnement-outil-politique-mobilite-durable"
+              target="_blank">Cerema</a>). Loué : 50–250 €/mois/place selon ville. <strong>Note comptable :</strong>
+            l’amortissement sur 20 ans est une donnée comptable (CRC 2002-10). Coûts d'exploitation : surface
+            ~60 €/pl/an, silo ~900 €/pl/an, souterrain ~1 100 €/pl/an. Source : ADETEC/FNAUT 2023 — le coût annuel
+            intégré ici correspond à l’annuité d’amortissement linéaire.</span></span>
       </div>
-      <div class="fr">
-        <div class="fg">
-          <label for="type_park">Type de parking</label>
-          <select id="type_park">
-            <option value="none">Pas de parking voiture</option>
-            <option value="surface">Stationnement en surface</option>
-            <option value="silo">Parking silo</option>
-            <option value="souterrain">Parking souterrain</option>
-            <option value="loue">Loué / externalisé</option>
-          </select>
+      <div style="font-size:.78rem;color:var(--tx);font-weight:600;margin-bottom:6px">Types de stationnement voiture
+        présents sur le site</div>
+      <div id="park_types_wrap" style="display:flex;flex-direction:column;gap:6px">
+        <div class="park-type-row" id="pt_surface_row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="pt_surface" style="width:16px;height:16px">
+            <span style="font-size:.8rem">🅿️ Surface</span>
+          </label>
+          <div class="park-type-nb" id="pt_surface_nb" style="display:none;align-items:center;gap:8px;margin-top:4px">
+            <span style="font-size:.76rem;opacity:.7">Nb places :</span>
+            <input type="number" id="nb_park_surface" min="0" value="0" aria-label="Nombre de places en surface"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+            <select id="park_proprio_surface" aria-label="Surface, amortissement"
+              style="font-size:.76rem;padding:4px;background:var(--cr);border:1.5px solid var(--bd);border-radius:5px;font-family:'Asap',sans-serif;color:#1a1a1a">
+              <option value="actif">Non amorti</option>
+              <option value="amorti">Amorti — entretien seul</option>
+            </select>
+          </div>
+        </div>
+        <div class="park-type-row" id="pt_silo_row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="pt_silo" style="width:16px;height:16px">
+            <span style="font-size:.8rem">🏗️ Silo</span>
+          </label>
+          <div class="park-type-nb" id="pt_silo_nb" style="display:none;align-items:center;gap:8px;margin-top:4px">
+            <span style="font-size:.76rem;opacity:.7">Nb places :</span>
+            <input type="number" id="nb_park_silo" min="0" value="0" aria-label="Nombre de places en silo"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+            <select id="park_proprio_silo" aria-label="Silo, amortissement"
+              style="font-size:.76rem;padding:4px;background:var(--cr);border:1.5px solid var(--bd);border-radius:5px;font-family:'Asap',sans-serif;color:#1a1a1a">
+              <option value="actif">Non amorti</option>
+              <option value="amorti">Amorti — entretien seul</option>
+            </select>
+          </div>
+        </div>
+        <div class="park-type-row" id="pt_souterrain_row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="pt_souterrain" style="width:16px;height:16px">
+            <span style="font-size:.8rem">🕳️ Souterrain</span>
+          </label>
+          <div class="park-type-nb" id="pt_souterrain_nb"
+            style="display:none;align-items:center;gap:8px;margin-top:4px">
+            <span style="font-size:.76rem;opacity:.7">Nb places :</span>
+            <input type="number" id="nb_park_souterrain" min="0" value="0" aria-label="Nombre de places en souterrain"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+            <select id="park_proprio_souterrain" aria-label="Souterrain, amortissement"
+              style="font-size:.76rem;padding:4px;background:var(--cr);border:1.5px solid var(--bd);border-radius:5px;font-family:'Asap',sans-serif;color:#1a1a1a">
+              <option value="actif">Non amorti</option>
+              <option value="amorti">Amorti — entretien seul</option>
+            </select>
+          </div>
+        </div>
+        <div class="park-type-row" id="pt_loue_row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="pt_loue" style="width:16px;height:16px">
+            <span style="font-size:.8rem">📋 Loué / externalisé</span>
+          </label>
+          <div class="park-type-nb" id="pt_loue_nb"
+            style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <span style="font-size:.76rem;opacity:.7">Nb places :</span>
+            <input type="number" id="nb_park_loue" min="0" value="0" aria-label="Nombre de places louées"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+            <span style="font-size:.76rem;opacity:.7">Loyer €/pl/mois :</span>
+            <input type="number" id="loyer_park" min="0" value="130" aria-label="Loyer mensuel par place"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+            <span class="ns">Lille: 130 · Paris: 150–250 · Province: 50–100</span>
+          </div>
         </div>
       </div>
-      <div class="sg" id="park_nb_row">
-        <div class="sl"><span>Nombre de places</span><span class="sv" id="nb_park_v">0</span></div>
-        <input type="range" id="nb_park_r" min="0" max="500" value="0" step="1"
-          aria-label="Nombre de places de parking">
-        <div style="margin-top:4px;display:flex;align-items:center;gap:8px">
-          <label class="ns" for="nb_park_n">Valeur précise :</label>
-          <input type="number" id="nb_park_n" value="0" min="0" aria-label="Nombre de places de parking, valeur précise"
-            style="width:73px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;font-family:'Asap',sans-serif;color:#4D4D4D;background:#fff">
-        </div>
-      </div>
-      <div id="park_loue_row" style="display:none" class="fr">
-        <div class="fg">
-          <label for="loyer_park">Loyer mensuel / place (€)</label>
-          <input type="number" id="loyer_park" value="130" step="10">
-          <span class="ns">📊 Lille : 130€ · Paris : 150–250€ · Province : 50–100€</span>
-        </div>
-      </div>
-      <div id="park_info" class="al al-i" style="font-size:.75rem;margin-top:5px"></div>
+      <div id="park_info" class="al al-i" style="font-size:.75rem;margin-top:8px"></div>
       <div id="huwart_ob" style="display:none;margin-top:6px"></div>
+      <input type="hidden" id="nb_park_r" value="0">
+      <input type="hidden" id="type_park" value="none">
+      <input type="hidden" id="park_proprio" value="oui_actif">
     </div>
 
     <div class="card">
@@ -367,25 +472,55 @@
             sécurisé (local vélos) : 600–1 200€/place selon équipements. Cofinancement possible à 40% (ADEME, AOM,
             Région).</span></span>
       </div>
-      <div class="fr">
-        <div class="fg">
-          <label for="type_park_velo">Type de stationnement vélo</label>
-          <select id="type_park_velo">
-            <option value="none">Pas de stationnement vélo</option>
-            <option value="arceau">Arceaux extérieurs</option>
-            <option value="abri">Abri sécurisé / local vélos</option>
-          </select>
+      <div style="font-size:.78rem;color:var(--tx);font-weight:600;margin-bottom:6px">Types de stationnement vélo
+        présents sur le site</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="vt_arceau" style="width:16px;height:16px">
+            <span style="font-size:.8rem">🔗 Arceaux extérieurs</span>
+          </label>
+          <div id="vt_arceau_nb" style="display:none;align-items:center;gap:8px;margin-top:4px">
+            <span style="font-size:.76rem;opacity:.7">Nb places :</span>
+            <input type="number" id="nb_park_arceau" min="0" value="0" aria-label="Nombre de places arceaux"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+          </div>
+        </div>
+        <div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="vt_abri" style="width:16px;height:16px">
+            <span style="font-size:.8rem">🏠 Abri sécurisé / local vélos</span>
+          </label>
+          <div id="vt_abri_nb" style="display:none;align-items:center;gap:8px;margin-top:4px">
+            <span style="font-size:.76rem;opacity:.7">Nb places :</span>
+            <input type="number" id="nb_park_abri" min="0" value="0" aria-label="Nombre de places en abri"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+          </div>
+        </div>
+        <div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="vt_cargo" style="width:16px;height:16px">
+            <span style="font-size:.8rem">📦 Box vélo cargo / grand gabarit</span>
+          </label>
+          <div id="vt_cargo_nb" style="display:none;align-items:center;gap:8px;margin-top:4px">
+            <span style="font-size:.76rem;opacity:.7">Nb places :</span>
+            <input type="number" id="nb_park_cargo" min="0" value="0" aria-label="Nombre de places en box cargo"
+              style="width:70px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+          </div>
         </div>
       </div>
-      <div class="sg" id="velo_park_sg" style="display:none">
-        <div class="sl"><span>Nombre de places vélo</span><span class="sv" id="nb_park_velo_v">0</span></div>
-        <input type="range" id="nb_park_velo_r" min="0" max="200" value="0" step="1"
-          aria-label="Nombre de places de stationnement vélo">
-        <div style="margin-top:4px;display:flex;align-items:center;gap:8px">
-          <label class="ns" for="nb_park_velo_n">Valeur précise :</label>
-          <input type="number" id="nb_park_velo_n" value="0" min="0" aria-label="Nombre de places vélo, valeur précise"
-            style="width:73px;padding:4px 7px;border:1.5px solid var(--bd);border-radius:6px;font-size:.82rem;font-family:'Asap',sans-serif;color:#4D4D4D;background:#fff">
-        </div>
+      <div id="velo_park_nb_total" style="font-size:.74rem;opacity:.6;margin-top:6px"></div>
+      <input type="hidden" id="nb_park_velo_r" value="0">
+      <input type="hidden" id="nb_park_velo_n" value="0">
+      <input type="hidden" id="type_park_velo" value="none">
+      <div id="velo_lom_obligation" class="al al-w" style="font-size:.74rem;margin-top:7px">
+        <span class="al-ico">⚠️</span>
+        <span><strong>Obligation légale — stationnement vélo en bâtiment tertiaire</strong> (Loi LOM, Décret
+          2021-993) :<br>Pour les bâtiments tertiaires <strong>existants</strong> avec ≥10 places de stationnement
+          voiture : installer des places vélo sécurisées à hauteur de <strong>10 % de l’effectif</strong> (minimum 1
+          place), surface min. 1,5 m²/emplacement, avec accès sécurisé et couvert si extérieur. <a
+            href="https://www.service-public.fr/professionnels-entreprises/vosdroits/F37253" target="_blank">→
+            service-public.fr</a></span>
       </div>
       <div id="velo_park_info" class="al al-i" style="font-size:.75rem;margin-top:5px;display:none">
         <span class="al-ico">ℹ️</span>
@@ -400,9 +535,24 @@
           domicile-travail)</span></div>
       <div class="fr">
         <div class="fg">
-          <label for="rbt_tc">Remboursement transports en commun (%)</label>
+          <label for="rbt_tc">Remboursement transports en commun (%)
+            <span class="tw"><span class="ti">?</span><span class="tb">Minimum légal : <strong>50%</strong> de
+                l'abonnement pour tous les employeurs. <strong>Fonction publique d'État et hospitalière :
+                  75%</strong> obligatoire (Décret 2010-676). Plafond FP : 104,04 €/mois. <a
+                  href="https://www.service-public.gouv.fr/particuliers/vosdroits/F12163" target="_blank">→
+                  service-public.fr</a></span></span>
+          </label>
           <input type="number" id="rbt_tc" min="50" max="100" value="50">
           <span class="hint">Minimum légal : 50%. Île-de-France : 100% recommandé.</span>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <div class="al al-w" style="font-size:.76rem;margin:0">
+            <span class="al-ico">⚠️</span>
+            <span id="tc_oblig_txt"><strong>Obligation légale :</strong> l'employeur doit rembourser au minimum
+              <strong>50 % du coût des abonnements de transport en commun</strong> des salariés (article L. 3261-2 du
+              Code du travail). Ce remboursement est exonéré de cotisations sociales dans la limite du montant pris en
+              charge.</span>
+          </div>
         </div>
         <div class="fg">
           <label for="abo_tc">Abonnement moyen mensuel (€)</label>
@@ -410,79 +560,112 @@
           <span class="ns">📊 Métropole Européenne de Lille : 65€ · Navigo Île-de-France : 90,8€</span>
         </div>
       </div>
-      <div class="sg">
-        <div class="sl"><span>% de salariés remboursés en indemnité kilométrique voiture
-            <span class="tw"><span class="ti">?</span><span class="tb">Salariés utilisant leur véhicule personnel pour
-                des déplacements professionnels, remboursés via indemnité kilométrique (IK). Distinct du trajet
-                domicile-travail.</span></span>
-          </span><span class="sv" id="pct_ik_v">15%</span></div>
-        <input type="range" id="pct_ik" min="0" max="100" value="15" step="1"
-          aria-label="Pourcentage de salariés remboursés en indemnité kilométrique">
-      </div>
-      <div class="fr">
-        <div class="fg">
-          <label for="km_ik">Km / salarié / an (indemnité kilométrique)</label>
-          <input type="number" id="km_ik" value="3000" step="100">
-        </div>
-        <div class="fg">
-          <label for="tx_ik">Taux indemnité kilométrique (€/km)</label>
-          <input type="number" id="tx_ik" value="0.32" step="0.01">
-          <span class="ns">📊 Barème fiscal 2024</span>
-        </div>
-      </div>
       <div class="al al-i" style="font-size:.75rem;margin-top:3px">
         <span class="al-ico">ℹ️</span>
-        <span>Primes carburant, Forfait Mobilité Durable et autres remboursements salariés :
+        <span>Primes carburant, Forfait Mobilités Durables et autres remboursements salariés :
           <a href="https://www.urssaf.fr/accueil/employeur/bases-et-taux-et-assiettes/remuneration/avantages-frais-transport.html"
             target="_blank">→ URSSAF — frais de transport et mobilité</a></span>
       </div>
+      <input type="hidden" id="pct_ik" value="0">
+      <input type="hidden" id="km_ik" value="0">
+      <input type="hidden" id="tx_ik" value="0">
     </div>
 
     <div class="card">
-      <div class="ct">🛴 Forfait Mobilité Durable
-        <span class="tw"><span class="ti">?</span><span class="tb">Jusqu'à 600€/an par salarié — prime non soumise à
-            cotisation sociale patronale ni salariale (dans la limite du plafond). Pour vélo, trottinette,
-            covoiturage, engins de déplacement personnel motorisés. Facultatif secteur privé, obligatoire fonction
-            publique. ROI moyen : productivité +6-9%, absentéisme -15%.</span></span>
+      <div class="ct">💶 Forfait Mobilités Durables
+        <span class="tw"><span class="ti">?</span><span class="tb">Jusqu'à 600 €/an par salarié — exonéré de
+            cotisations sociales. Pour vélo, trottinette, covoiturage et engins de déplacement personnel
+            motorisés.<br><strong>Barème selon nombre de jours de trajet/an</strong> : 30–59 j = 100 € · 60–99 j =
+            200 € · ≥100 j = 300 € (plafond légal 600 €).<br><strong>📢 2026 :</strong> le plafond d'exonération est
+            porté à <strong>1 000 €</strong> de manière exceptionnelle — <a
+              href="https://www.urssaf.fr/accueil/actualites/prime-carburant-2026.html" target="_blank">détail URSSAF
+              2026</a>.<br><strong>Obligatoire</strong> : fonction publique d'État et hospitalière. Soumis à
+            délibération : fonction publique territoriale. <strong>Facultatif</strong> : secteur privé (accords de
+            branche ou d'entreprise). ROI moyen : productivité +6–9 %, absentéisme −15 %.</span></span>
       </div>
       <div class="fr">
         <div class="fg">
-          <label for="fmd_mt">Montant Forfait Mobilité Durable (€/an/salarié)</label>
-          <input type="number" id="fmd_mt" min="0" max="600" value="0" step="50">
-          <span class="hint">Plafond légal : 600€/an</span>
+          <label for="fmd_mt">Montant Forfait Mobilités Durables (€/an/salarié)</label>
+          <input type="number" id="fmd_mt" min="0" max="1000" value="420" step="10">
+          <span class="ns">📊 Montant moyen : 420 € — <a
+              href="https://www.francemobilites.fr/sites/frenchmobility/files/fichiers/2024/02/24.02.08_Barom%C3%A8tre_FMD_2024_Infographie_0.pdf"
+              target="_blank">baromètre Forfait Mobilités Durables (FMD) 2024</a></span>
+          <span class="hint" id="fmd_hint">Plafond légal : 600€/an — <strong>1 000€ en 2026</strong> (exceptionnel)
+            · <a href="https://www.urssaf.fr/accueil/actualites/prime-carburant-2026.html" target="_blank">→ URSSAF
+              2026</a></span>
         </div>
         <div class="fg">
           <label for="fmd_adh">Taux d'adhésion estimé (%)</label>
-          <input type="number" id="fmd_adh" min="0" max="100" value="20">
-          <span class="ns">📊 Moyen constaté : 20%</span>
+          <input type="number" id="fmd_adh" min="0" max="100" value="49">
+          <span class="ns">📊 Moyen constaté : 49 % — <a
+              href="https://www.francemobilites.fr/sites/frenchmobility/files/fichiers/2024/02/24.02.08_Barom%C3%A8tre_FMD_2024_Infographie_0.pdf"
+              target="_blank">baromètre Forfait Mobilités Durables (FMD) 2024</a></span>
         </div>
       </div>
       <div class="al al-i" style="font-size:.74rem">
         <span class="al-ico">📊</span>
         <span>
           <a href="https://www.francemobilites.fr/actualites/barometre-fmd-edition-2025" target="_blank">→ Baromètre
-            Forfait Mobilité Durable 2025</a> ·
+            Forfait Mobilités Durables 2025</a> ·
           <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F33808" target="_blank">→ Conditions de mise
-            en place</a> ·
-          <a href="https://www.ecologie.gouv.fr/leasing-social" target="_blank">→ Leasing social (véhicule propre à
-            bas coût)</a>
+            en place</a>
         </span>
       </div>
     </div>
 
     <div class="card">
-      <div class="ct">✈️ Frais de déplacement autres <span class="ct-sub">(missions, voyages d'affaires)</span></div>
+      <div class="ct">⛽ Prime carburant &amp; mobilité
+        <span class="tw"><span class="ti">?</span><span class="tb">Prime facultative versée aux salariés utilisant
+            leur véhicule personnel pour se rendre au travail. <strong>Exonération fiscale et sociale en 2026
+              :</strong><br>• Carburant (essence, diesel, GPL) : jusqu'à 300 €/an<br>• Véhicule hydrogène ou
+            électrique : jusqu'à 600 €/an<br>• <strong>Exceptionnel 2026 :</strong> plafond rehaussé à 1 000 €/an
+            (tous véhicules). <a href="https://www.urssaf.fr/accueil/actualites/prime-carburant-2026.html"
+              target="_blank">→ Détail URSSAF 2026</a><br><br>Non capée au-delà de ces montants mais la part au-delà
+            est soumise à cotisations.</span></span>
+      </div>
       <div class="fr">
         <div class="fg">
-          <label for="dep_bgt">Budget mensuel moyen (€)</label>
-          <input type="number" id="dep_bgt" min="0" value="300" step="50">
-          <span class="ns">📊 Base : 300€/mois</span>
+          <label for="prime_carb">Montant prime carburant/mobilité (€/an/salarié)</label>
+          <input type="number" id="prime_carb" min="0" max="2000" value="0" step="50">
+          <span class="ns">📊 Plafond exonéré 2026 : 300 €/an (carburant) · 600 €/an (H₂/électrique) · <strong>1 000
+              €/an</strong> (tous, exceptionnel) · <a
+              href="https://www.urssaf.fr/accueil/actualites/prime-carburant-2026.html" target="_blank">→ URSSAF
+              2026</a></span>
+          <span class="hint">0 = non activée. Montant total déduit de la paie.</span>
         </div>
         <div class="fg">
-          <label for="dep_nb">Nombre de salariés concernés</label>
-          <input type="number" id="dep_nb" min="0" value="5">
+          <label for="prime_carb_adh">% de salariés bénéficiaires</label>
+          <input type="number" id="prime_carb_adh" min="0" max="100" value="0">
+          <span class="ns">📊 Concerne principalement les salariés utilisant leur véhicule personnel</span>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="ct">✈️ Frais de déplacement <span class="ct-sub">(missions, voyages d'affaires — hors coût de la
+          flotte)</span></div>
+      <div class="al al-i" style="font-size:.76rem;margin-bottom:8px">
+        <span class="al-ico">💡</span>
+        <span>La comptabilité de votre entreprise trace ce poste précisément. Renseignez directement le budget annuel
+          total à l'échelle du site — <strong>indemnités kilométriques incluses</strong>. <strong>Ne pas inclure le
+            coût de la flotte</strong> (véhicules de fonction et de service), qui est saisi séparément
+          ci-dessus.</span>
+      </div>
+      <div class="fr">
+        <div class="fg">
+          <label for="dep_total">Budget annuel total — frais de déplacement du site (€/an)
+            <span class="tw"><span class="ti">?</span><span class="tb">Inclut : indemnités kilométriques missions,
+                train, avion, hôtels — <strong>hors coût de la flotte</strong>. Moyenne nationale estimée : ~15% de la
+                masse salariale selon les secteurs. <a href="https://www.roadmate.io/deplacements-professionnels/"
+                  target="_blank">→ Source Roadmate (à valider)</a></span></span>
+          </label>
+          <input type="number" id="dep_total" min="0" step="500"
+            placeholder="Estimation automatique (15 % masse salariale)">
+          <span class="ns" id="dep_suggest"></span>
+        </div>
+      </div>
+      <input type="hidden" id="dep_bgt" value="0">
+      <input type="hidden" id="dep_nb" value="0">
     </div>
 
     <div class="br">
@@ -503,10 +686,15 @@
             coûte 6 à 9 mois de salaire brut.</span></span>
       </div>
       <div class="sg">
-        <div class="sl"><span>Taux de turn-over actuel (%/an)</span><span class="sv" id="to_v">0%</span></div>
-        <input type="range" id="to_tx" min="0" max="60" value="0" step="0.5"
-          aria-label="Taux de turn-over actuel en pourcentage par an">
-        <div class="ns" style="margin-top:3px">📊 Turn-over naturel : 10–15%/an. Seuil d'alerte : 20%.</div>
+        <label for="to_tx" style="font-size:.82rem;color:var(--tx);font-weight:600;display:block;margin-bottom:4px">Taux
+          de turn-over actuel (%/an)</label>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+          <input type="number" id="to_tx" min="0" max="100" value="0" step="0.5"
+            style="width:80px;padding:5px 8px;border:1.5px solid var(--bd);border-radius:6px;font-size:.9rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+          <span style="font-size:.8rem">%</span>
+        </div>
+        <input type="hidden" id="to_tx_r" value="0">
+        <div class="ns" style="margin-top:3px">📊 Turn-over naturel : 10–15 %/an. Seuil d'alerte : 20 %.</div>
       </div>
       <div id="to_alert" style="display:none;margin-top:5px"></div>
       <div class="sg" style="margin-top:10px">
@@ -525,15 +713,33 @@
     <div class="card">
       <div class="ct">🏥 Absentéisme</div>
       <div class="sg">
-        <div class="sl"><span>Taux d'absentéisme (%/an)</span><span class="sv" id="abs_v">0%</span></div>
-        <input type="range" id="abs_tx" min="0" max="20" value="0" step="0.5"
-          aria-label="Taux d'absentéisme en pourcentage par an">
-        <div class="ns" style="margin-top:3px">📊 Moyenne nationale : 4–5%/an</div>
+        <div class="sl">
+          <span>Taux d'absentéisme (%/an)
+            <span class="tw"><span class="ti">?</span><span class="tb"><strong>Comment calculer ce taux
+                  ?</strong><br>Taux d'absentéisme = (Nombre de jours d'absence / Nombre de jours théoriques
+                travaillés) × 100<br><br>Ex. : 10 salariés absents 5 jours chacun sur 220 jours ouvrés × 100 salariés
+                = 10×5 / (100×220) = 2,3%<br><br>Toutes absences hors congés payés et jours fériés : maladie
+                ordinaire, accidents du travail et de trajet, maternité/paternité, absences
+                injustifiées.<br><br>📊 Références : secteur industriel ~5–6%, tertiaire ~4%, national moyen
+                4–5%/an.</span></span>
+          </span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+          <input type="number" id="abs_tx" min="0" max="100" value="0" step="0.5"
+            aria-label="Taux d'absentéisme en pourcentage par an"
+            style="width:80px;padding:5px 8px;border:1.5px solid var(--bd);border-radius:6px;font-size:.9rem;background:var(--cr);font-family:'Asap',sans-serif;color:#1a1a1a">
+          <span style="font-size:.8rem">%</span>
+        </div>
+        <input type="hidden" id="abs_tx_r" value="0">
+        <div class="ns" style="margin-top:3px">📊 Moyenne nationale : 4–5 %/an · Seuil d'alerte : &gt;7 %</div>
       </div>
       <div class="al al-i" style="font-size:.75rem">
         <span class="al-ico">💡</span>
-        <span>Le vélo réduit l'absentéisme de 15% en moyenne. Une journée d'absence coûte ~270€ charges
-          comprises.</span>
+        <span id="abs_tip_txt">Le vélo réduit l'absentéisme de 15% en moyenne. Une journée d'absence coûte ~270€
+          charges comprises (salaire brut + charges patronales ÷ 220 jours). <strong>Équivalent concret :</strong> à
+          4% d'absentéisme sur 100 salariés → environ 4 salariés absents chaque jour ouvré, soit ~880 jours/an.
+          <em>Note : ce calcul ne prend en compte que l'équivalent salaire — l'impact sur la production / l'activité
+            (remplacement, retards, perte de clients) peut être 2 à 3× supérieur.</em></span>
       </div>
     </div>
     <div class="br">
@@ -605,71 +811,93 @@
     <div class="pbw">
       <div class="pb" style="width:100%"></div>
     </div>
-    <div class="tab-bar np" role="tablist" aria-label="Sections du bilan">
-      <button id="tb0" class="tab-btn active" data-tab="0">📊 Bilan</button>
-      <button id="tb1" class="tab-btn" data-tab="1">⚖️ Obligations</button>
-      <button id="tb2" class="tab-btn" data-tab="2">🎯 Plan d'action</button>
-      <button id="tb3" class="tab-btn" data-tab="3">🛠️ Ressources</button>
-      <button id="tb4" class="tab-btn" data-tab="4">❓ FAQ</button>
+    <div class="tab-bar np" role="navigation" aria-label="Sections du bilan">
+      <button id="tb0" class="tab-btn active" data-scroll="bs0">📊 Bilan</button>
+      <button id="tb1" class="tab-btn" data-scroll="bs1">⚖️ Obligations</button>
+      <button id="tb2" class="tab-btn" data-scroll="bs2">🎯 Plan</button>
+      <button id="tb3" class="tab-btn" data-scroll="bs3">🛠️ Ressources</button>
+      <button id="tb4" class="tab-btn" data-scroll="bs4">❓ FAQ</button>
     </div>
 
     <div class="tab-pnl active" id="tp0">
-      <div class="al al-i" style="font-size:.73rem;margin-bottom:8px">
-        <span class="al-ico">ℹ️</span>
-        <span>Ratios de simplification — statistiques nationales 2024. Pour des chiffres précis, réalisez un
-          <strong>Plan de mobilité employeur complet</strong>. <a href="https://2raventure.com/plan-de-mobilite/"
-            target="_blank">→ 2R Aventure</a></span>
-      </div>
-      <div class="st">💰 Coûts directs de mobilité</div>
-      <div class="bg" id="kpi_direct"></div>
-      <div id="simouv_banner" style="display:none;margin:8px 0"></div>
-      <div class="st">👥 Coûts liés aux ressources humaines</div>
-      <div class="bg" id="kpi_rh"></div>
-      <div class="gtb">
-        <div style="font-size:.79rem;opacity:.75;margin-bottom:4px">COÛT TOTAL ESTIMÉ — mobilité directe + ressources
-          humaines</div>
-        <div class="gtv" id="grand_total">— €</div>
-        <div style="font-size:.71rem;opacity:.55;margin-top:4px" id="grand_total_pct"></div>
-      </div>
-      <div class="eco-teaser" id="eco_teaser">
-        <div>
-          <div style="font-size:.77rem;color:var(--tx)">Potentiel d'économies annuelles identifié</div>
-          <div class="eco-teaser-val" id="eco_teaser_val">— €</div>
+      <div class="bilan-section" id="bs0">
+        <div class="bilan-section-hdr" data-bs="bs0">📊 Bilan financier <span class="bilan-chev up"
+            id="chev_bs0">▼</span></div>
+        <div class="bilan-section-body" id="body_bs0">
+          <div class="al al-i" style="font-size:.73rem;margin-bottom:8px">
+            <span class="al-ico">ℹ️</span>
+            <span>Ratios de simplification — statistiques nationales 2024. Pour des chiffres précis, réalisez un
+              <strong>Plan de mobilité employeur complet</strong>. <a
+                href="https://employeursprocovoiturage.ademe.fr/centre-de-ressources-mobilite-durable-employeur/mettre-en-place-un-plan-de-mobilite-employeur/"
+                target="_blank">→ Centre de ressources ADEME</a></span>
+          </div>
+          <div id="simouv_banner" style="display:none;margin:8px 0"></div>
+          <div id="totals_breakdown_box" style="margin-top:4px"></div>
+          <div class="gtb" style="margin-top:12px">
+            <div style="font-size:.79rem;opacity:.75;margin-bottom:4px">COÛT TOTAL ESTIMÉ — mobilité directe + coûts
+              RH</div>
+            <div class="gtv" id="grand_total">— €</div>
+            <div style="font-size:.71rem;opacity:.55;margin-top:4px" id="grand_total_pct"></div>
+          </div>
+          <div class="bg" id="kpi_direct" style="display:none"></div>
+          <div class="bg" id="kpi_rh" style="display:none"></div>
+          <div class="eco-teaser" id="eco_teaser">
+            <div>
+              <div class="eco-teaser-val" id="eco_teaser_val" style="display:none"></div>
+            </div>
+            <button class="btn btn-p np" data-scroll="bs2">Plan d'action personnalisé →</button>
+          </div>
+          <div id="axes_recap"></div>
+          <div class="csb">
+            <strong>⚠️ Accidentologie :</strong> Faites un bilan des accidents de trajet (obligatoire) et si besoin
+            d'aide, rapprochez-vous de la CARSAT régionale pour un accompagnement sur la prévention routière.
+          </div>
+          <div style="margin-top:12px;text-align:right">
+            <button class="btn btn-g np" data-print>🖨️ Exporter en PDF</button>
+          </div>
         </div>
-        <button class="btn btn-p np" data-tab="2">Voir le plan d'action →</button>
       </div>
-      <div class="csb">
-        <strong>⚠️ Accidentologie :</strong> Faites un bilan des accidents de trajet (obligatoire) et si besoin
-        d'aide, rapprochez-vous de la CARSAT régionale pour un accompagnement sur la prévention routière.
-      </div>
-    </div>
 
-    <div class="tab-pnl" id="tp1">
-      <div id="oblig_box"></div>
-      <div class="ob" style="margin-top:8px;font-size:.77rem"><strong>📋 Toutes vos obligations extra-financières
-          :</strong> <a href="https://portail-rse.beta.gouv.fr/" target="_blank">→ Portail RSE (beta.gouv.fr)</a>
+      <div class="bilan-section" id="bs1">
+        <div class="bilan-section-hdr" data-bs="bs1">⚖️ Obligations légales <span class="bilan-chev"
+            id="chev_bs1">▼</span></div>
+        <div class="bilan-section-body collapsed" id="body_bs1">
+          <div id="oblig_box"></div>
+          <div class="ob" style="margin-top:8px;font-size:.77rem"><strong>📋 Toutes vos obligations extra-financières
+              :</strong> <a href="https://portail-rse.beta.gouv.fr/" target="_blank">→ Portail RSE (beta.gouv.fr)</a>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="tab-pnl" id="tp2">
-      <div class="tsb">
-        <div style="font-size:.78rem;opacity:.8;margin-bottom:3px">Potentiel d'économies annuelles (leviers
-          sélectionnés)</div>
-        <div class="tsv" id="total_eco">— €</div>
+      <div class="bilan-section" id="bs2">
+        <div class="bilan-section-hdr" data-bs="bs2">🎯 Plan d'action <span class="bilan-chev" id="chev_bs2">▼</span>
+        </div>
+        <div class="bilan-section-body collapsed" id="body_bs2">
+          <div class="tsb">
+            <div style="font-size:.78rem;opacity:.8;margin-bottom:3px">Pistes d'action sélectionnées</div>
+          </div>
+          <div id="eco_actions"></div>
+        </div>
       </div>
-      <div id="eco_actions"></div>
-    </div>
 
-    <div class="tab-pnl" id="tp3">
-      <div id="res_acc"></div>
-    </div>
-    <div class="tab-pnl" id="tp4">
-      <div id="faq_acc"></div>
+      <div class="bilan-section" id="bs3">
+        <div class="bilan-section-hdr" data-bs="bs3">🛠️ Ressources <span class="bilan-chev" id="chev_bs3">▼</span>
+        </div>
+        <div class="bilan-section-body collapsed" id="body_bs3">
+          <div id="res_acc"></div>
+        </div>
+      </div>
+
+      <div class="bilan-section" id="bs4">
+        <div class="bilan-section-hdr" data-bs="bs4">❓ FAQ <span class="bilan-chev" id="chev_bs4">▼</span></div>
+        <div class="bilan-section-body collapsed" id="body_bs4">
+          <div id="faq_acc"></div>
+        </div>
+      </div>
     </div>
 
     <div class="br np">
       <button class="btn btn-o" data-goto="5">← Retour</button>
-      <button class="btn btn-g" data-print>🖨️ Exporter en PDF</button>
     </div>
   </div>
 

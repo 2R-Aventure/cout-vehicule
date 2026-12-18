@@ -4,14 +4,18 @@
 
 import { loadData } from "./data.js";
 import {
-  syncSal, syncSalMoy, syncVeh, syncPark, syncVeloPark,
-  onCP, onVMTauxCustom, onModal, onDist, onTT, onFleet,
-  onParkType, onVeloParkType, onTO
+  syncSal, syncSalMoy, syncVeh,
+  onCP, onVMTauxCustom,
+  onModalRange, onModalNum, syncDist, onTT,
+  onFleetRange, onFleetNum,
+  onMultiPark, onParkType, onMultiVeloPark, onVeloParkType,
+  syncTO, syncAbs, onTO, updateAbsTip,
+  updateDepSuggest, onDepTotal, onDepSuggest
 } from "./inputs.js";
 import { updateModalTips } from "./render.js";
 import { calc } from "./calc.js";
 import { updEco, toggleEco } from "./eco.js";
-import { goTo, showTab, togAcc } from "./nav.js";
+import { goTo, showTab, scrollToSection, toggleBilanSection, togAcc } from "./nav.js";
 import { doPrint } from "./pdf.js";
 
 function on(id, event, fn) {
@@ -31,9 +35,12 @@ function bindInputs() {
 
   // Étape 2 — déplacements
   ["voit", "tc", "velo", "cov", "aut"].forEach((k) => {
-    on("pm_" + k, "input", () => onModal(k));
+    on("pm_" + k, "input", () => onModalRange(k));
+    on("pm_" + k + "_n", "input", () => onModalNum(k));
   });
-  on("dist_r", "input", onDist);
+  on("dist_r", "input", () => syncDist("r"));
+  on("dist_n", "input", () => syncDist("n"));
+  on("gare_rb", "change", calc);
   on("tt_pct_r", "input", onTT);
   on("tt_j_r", "input", calc);
 
@@ -42,15 +49,25 @@ function bindInputs() {
   on("nb_veh_n", "input", () => syncVeh("n"));
   on("km_an", "input", calc);
   ["e", "d", "el"].forEach((k) => {
-    on("pct_" + k, "input", () => onFleet(k));
+    on("pct_" + k, "input", () => onFleetRange(k));
+    on("pct_" + k + "_n", "input", () => onFleetNum(k));
   });
-  on("type_park", "change", onParkType);
-  on("nb_park_r", "input", () => syncPark("r"));
-  on("nb_park_n", "input", () => syncPark("n"));
-  on("loyer_park", "input", calc);
-  on("type_park_velo", "change", onVeloParkType);
-  on("nb_park_velo_r", "input", () => syncVeloPark("r"));
-  on("nb_park_velo_n", "input", () => syncVeloPark("n"));
+  // Parking voiture — multi-types (cases + nb + proprio + loyer)
+  ["surface", "silo", "souterrain", "loue"].forEach((t) => {
+    on("pt_" + t, "change", onMultiPark);
+    on("nb_park_" + t, "input", onMultiPark);
+    on("park_proprio_" + t, "change", onMultiPark);
+  });
+  on("loyer_park", "input", onMultiPark);
+  on("type_park", "change", onParkType); // champ caché legacy
+  // Parking vélo — multi-types (arceau / abri / cargo)
+  ["arceau", "abri", "cargo"].forEach((t) => {
+    on("vt_" + t, "change", onMultiVeloPark);
+    on("nb_park_" + t, "input", onMultiVeloPark);
+  });
+  on("type_park_velo", "change", onVeloParkType); // champ caché legacy
+  on("nb_park_velo_r", "input", onMultiVeloPark);
+  on("nb_park_velo_n", "input", onMultiVeloPark);
   on("rbt_tc", "input", calc);
   on("abo_tc", "input", calc);
   on("pct_ik", "input", calc);
@@ -58,13 +75,19 @@ function bindInputs() {
   on("tx_ik", "input", calc);
   on("fmd_mt", "input", calc);
   on("fmd_adh", "input", calc);
+  on("prime_carb", "input", calc);
+  on("prime_carb_adh", "input", calc);
+  on("dep_total", "input", onDepTotal);
+  on("dep_suggest", "click", onDepSuggest);
   on("dep_bgt", "input", calc);
   on("dep_nb", "input", calc);
 
   // Étape 4 — RH
-  on("to_tx", "input", onTO);
+  on("to_tx_r", "input", () => syncTO("r"));
+  on("to_tx", "input", () => syncTO("n"));
   on("to_mob", "input", calc);
-  on("abs_tx", "input", calc);
+  on("abs_tx_r", "input", () => syncAbs("r"));
+  on("abs_tx", "input", () => syncAbs("n"));
 }
 
 function bindDelegated() {
@@ -72,6 +95,8 @@ function bindDelegated() {
   document.addEventListener("click", (e) => {
     const g = e.target.closest("[data-goto]");
     if (g) { goTo(parseInt(g.dataset.goto)); return; }
+    const s = e.target.closest("[data-scroll]");
+    if (s) { scrollToSection(s.dataset.scroll); return; }
     const t = e.target.closest("[data-tab]");
     if (t) { showTab(parseInt(t.dataset.tab)); return; }
     const p = e.target.closest("[data-print]");
@@ -79,9 +104,12 @@ function bindDelegated() {
   });
 
   // Contenu généré dans l'écran Bilan (sc6) :
-  //   .eco-header → toggleEco   (cartes plan d'action)
-  //   .ach        → togAcc      (accordéons ressources / FAQ)
+  //   .bilan-section-hdr → toggleBilanSection (sections repliables)
+  //   .eco-header        → toggleEco           (cartes plan d'action)
+  //   .ach               → togAcc              (accordéons ressources / FAQ)
   document.getElementById("sc6").addEventListener("click", (e) => {
+    const bh = e.target.closest(".bilan-section-hdr");
+    if (bh) { toggleBilanSection(bh.dataset.bs); return; }
     const eh = e.target.closest(".eco-header");
     if (eh) { toggleEco(eh.dataset.id); return; }
     const ah = e.target.closest(".ach");
@@ -110,7 +138,7 @@ async function init() {
 
   document.getElementById("vm_taux_r").value = 2.0;
   document.getElementById("vm_taux_custom_v").textContent = "2.00%";
-  onDist(); updateModalTips(); onParkType(); onTO(); calc();
+  syncDist("r"); updateModalTips(); onMultiPark(); onMultiVeloPark(); onTO(); updateAbsTip(); updateDepSuggest(); calc();
 }
 
 init();

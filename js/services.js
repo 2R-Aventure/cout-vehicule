@@ -148,13 +148,15 @@ function storePayload() {
       inputs: {
         nb_sal: state.nb_sal, sal_moy: state.sal_moy, secteur: state.secteur,
         pm_voit: state.pm_voit, pm_tc: state.pm_tc, pm_velo: state.pm_velo, pm_cov: state.pm_cov, pm_aut: state.pm_aut,
-        dist_val: state.dist_val, tt_pct: state.tt_pct, tt_j: state.tt_j,
+        dist_val: state.dist_val, gare_rb: state.gare_rb, tt_pct: state.tt_pct, tt_j: state.tt_j,
         nb_veh: state.nb_veh, km_an: state.km_an, pct_e: state.pct_e, pct_d: state.pct_d, pct_el: state.pct_el,
-        nb_park: state.nb_park, type_park: state.type_park, loyer_park: state.loyer_park,
+        nb_park: state.nb_park, type_park: state.type_park, loyer_park: state.loyer_park, park_proprio: state.park_proprio,
+        park: state.park, velo_park: state.velo_park,
         rbt_tc: state.rbt_tc, abo_tc: state.abo_tc,
         pct_ik: state.pct_ik, km_ik: state.km_ik, tx_ik: state.tx_ik,
         fmd_mt: state.fmd_mt, fmd_adh: state.fmd_adh,
-        dep_bgt: state.dep_bgt, dep_nb: state.dep_nb,
+        prime_carb: state.prime_carb, prime_carb_adh: state.prime_carb_adh,
+        dep_total: state.dep_total,
         to_tx: state.to_tx, to_mob: state.to_mob, abs_tx: state.abs_tx,
         vm_taux: getVMTaux()
       },

@@ -1,7 +1,7 @@
 // Interaction tests — wiring réel de main.js
 // Importe js/main.js (init automatique), attend le premier rendu, puis
-// simule de vrais événements DOM : navigation data-goto/data-tab, inputs,
-// accordéons délégués (eco-header, ach).
+// simule de vrais événements DOM : navigation data-goto/data-scroll,
+// inputs, sections repliables déléguées (bilan-section-hdr, ach).
 
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
@@ -43,7 +43,7 @@ before(async () => {
 
   globalThis.fetch = async (url, opts) => {
     fetchCalls.push({ url: String(url), opts });
-    const m = String(url).match(/^data\/(aom|aomdir|cp|dept|tc)\.json$/);
+    const m = String(url).match(/^data\/(aom|aomdir|cp|cprt|dept|tc)\.json$/);
     if (m) {
       return {
         ok: true,
@@ -91,14 +91,14 @@ test("code postal → réseau TC (ilévia 59, exception Envibus CASA)", () => {
   assert.ok(!box.classList.contains("vis"));
 });
 
-test("select type_park → bascule park_nb_row / park_loue_row sans erreur", () => {
-  const sel = document.getElementById("type_park");
-  sel.value = "loue";
-  fire(sel, "change");
-  assert.equal(document.getElementById("park_loue_row").style.display, "");
-  sel.value = "none";
-  fire(sel, "change");
-  assert.equal(document.getElementById("park_nb_row").style.display, "none");
+test("parking multi-types : checkbox pt_loue → bascule nb sans erreur", () => {
+  const chk = document.getElementById("pt_loue");
+  chk.checked = true;
+  fire(chk, "change");
+  assert.equal(document.getElementById("pt_loue_nb").style.display, "flex");
+  chk.checked = false;
+  fire(chk, "change");
+  assert.equal(document.getElementById("pt_loue_nb").style.display, "none");
 });
 
 test("slider nb_sal range → synchro champ nombre", () => {
@@ -114,20 +114,31 @@ test("stepper Bilan avant étape 5 → redirige vers Contact", async () => {
   await waitFor(() => document.getElementById("sc5").classList.contains("active"));
 });
 
-test("step5 → Bilan : navigation + onglets + accordéons délégués", async () => {
+test("step5 → Bilan : navigation + sections repliables + accordéons délégués", async () => {
   // sans consentement coché → sendBrevo passe direct, navTo(6)
   click(document.getElementById("sb6"));
   await waitFor(() => document.getElementById("sc6").classList.contains("active"));
 
-  // onglet Plan d'action via data-tab
+  // data-scroll : click tb2 → section bs2 ouverte + bouton actif
   click(document.getElementById("tb2"));
-  assert.ok(document.getElementById("tp2").classList.contains("active"));
+  assert.ok(!document.getElementById("body_bs2").classList.contains("collapsed"));
+  assert.ok(document.getElementById("chev_bs2").classList.contains("up"));
+  assert.ok(document.getElementById("tb2").classList.contains("active"));
+  assert.ok(!document.getElementById("tb0").classList.contains("active"));
 
-  // accordéon eco : click sur .eco-header → body open (délégation sc6)
+  // section repliable : click hdr bs1 → body toggle collapsed (délégation data-bs)
+  const body1 = document.getElementById("body_bs1");
+  const wasCollapsed = body1.classList.contains("collapsed");
+  click(document.querySelector('[data-bs="bs1"]'));
+  assert.equal(body1.classList.contains("collapsed"), !wasCollapsed);
+
+  // accordéon eco : click .eco-header → body toggle (délégation sc6)
   const hdr = document.querySelector("#eco_actions .eco-header");
   const id = hdr.dataset.id;
+  const ecoBody = document.getElementById("body_" + id);
+  const wasOpen = ecoBody.classList.contains("open");
   click(hdr);
-  assert.ok(document.getElementById("body_" + id).classList.contains("open"));
+  assert.equal(ecoBody.classList.contains("open"), !wasOpen);
 
   // slider eco délégué → met à jour l'affichage
   const slider = document.getElementById(id);
@@ -136,8 +147,7 @@ test("step5 → Bilan : navigation + onglets + accordéons délégués", async (
     assert.equal(document.getElementById(id + "_v").textContent, slider.value + (slider.dataset.unit || "%"));
   }
 
-  // onglet FAQ → accordéon .ach délégué
-  click(document.getElementById("tb4"));
+  // section FAQ → accordéon .ach délégué
   const ach = document.querySelector("#faq_acc .ach");
   click(ach);
   assert.ok(ach.classList.contains("open"));

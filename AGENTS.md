@@ -51,7 +51,8 @@ inputs.js   DOM event handlers for steps 1–4 → mutate state → calc()
 calc.js     reads state.inputs → state.results → calls renderers
 render.js   KPI / obligations / ressources / FAQ DOM renderers
 eco.js      action plan (buildEcoItems, renderEco*, updEco, toggleEco, curV)
-nav.js      goTo (stepper), showTab (bilan tabs), togAcc (accordions)
+axes.js     buildAxesCibles — targeted recommendation engine (bilan)
+nav.js      goTo (stepper), scrollToSection/toggleBilanSection, togAcc
 services.js sendBrevo (step 5), sendStore (step 6 snapshot)
 pdf.js      doPrint (bilan export)
 main.js     bootstrap: loadData → bindInputs + bindDelegated → init calc
@@ -69,7 +70,9 @@ fails at `loadData()` (an error banner is shown by design). Use
   `on(id, event, fn)` helper in `js/main.js`.
 - Navigation is document-level delegation — add the attribute, no JS needed:
   - `data-goto="N"` → `goTo(N)` (stepper, CTA buttons)
-  - `data-tab="N"` → `showTab(N)` (bilan tabs)
+  - `data-scroll="bsN"` → `scrollToSection("bsN")` (bilan nav buttons —
+    scrolls to the section and expands it)
+  - `data-bs="bsN"` → `toggleBilanSection("bsN")` (`.bilan-section-hdr`)
   - `data-print` → `doPrint()`
 - Dynamic content inside `#sc6` (bilan) is delegated on the container:
   `.eco-header` click → `toggleEco(dataset.id)`; `.ach` click → `togAcc`;
@@ -77,10 +80,12 @@ fails at `loadData()` (an error banner is shown by design). Use
   markup should reuse these hooks (classes + `data-id`), not ids.
 - Some ids are **generated**, not missing: `sav_`/`cost_`/`net_`/`bsav_`/
   `bcost_`/`bnet_`/`body_`/`arr_` + `<ecoId>` (in `eco.js`), screens
-  `sc0`–`sc6`, stepper `sb0`–`sb6`, `pm_<mode>` inputs. Bilan tabs are
-  `.tab-btn`/`.tab-pnl` by index, not ids.
-- Keep `#park_nb_row` on the "Nombre de places" wrapper — `onParkType()`
-  toggles it (regression covered by tests).
+  `sc0`–`sc6`, stepper `sb0`–`sb6`, `pm_<mode>` inputs, bilan sections
+  `bs0`–`bs4` with `body_bsN`/`chev_bsN`. The bilan "tabs" (`.tab-btn`)
+  only scroll — all sections live in one `.tab-pnl`.
+- Parking is multi-type: checkboxes `pt_{surface,silo,souterrain,loue}`
+  each toggle a `pt_*_nb` count row; `syncParkState()` derives
+  `state.type_park`/`nb_park` (and the `type_park` hidden input) from them.
 
 ## Integrations & secrets
 
