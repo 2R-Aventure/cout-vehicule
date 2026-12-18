@@ -312,7 +312,7 @@ async function adminApi(req, res, u) {
 
 // ─── Front statique — allowlist stricte ───────────────────────────────────────
 
-const FRONT_FILES = new Set(["/index.html", "/calculateur_mobilite_2raventure.html"]);
+const FRONT_FILES = new Set(["/index.html"]);
 const FRONT_DIRS = ["/assets/", "/data/", "/js/"];
 
 const frontAllowed = (p) => FRONT_FILES.has(p) || FRONT_DIRS.some((d) => p.startsWith(d));

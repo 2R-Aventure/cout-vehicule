@@ -52,8 +52,7 @@ export function doPrint() {
     "<tr><td>Flotte de véhicules</td><td>" + fmt(d.c_fleet) + "</td><td>" + pctT(d.c_fleet, d.grand) + "</td></tr>" +
     "<tr><td>Parking</td><td>" + fmt(d.c_park) + "</td><td>" + pctT(d.c_park, d.grand) + "</td></tr>" +
     "<tr><td>Transport en commun</td><td>" + fmt(d.c_tc) + "</td><td>" + pctT(d.c_tc, d.grand) + "</td></tr>" +
-    "<tr><td>Indemnités kilométriques</td><td>" + fmt(d.c_ik) + "</td><td>" + pctT(d.c_ik, d.grand) + "</td></tr>" +
-    "<tr><td>Forfait Mobilité Durable</td><td>" + fmt(d.c_fmd) + "</td><td>" + pctT(d.c_fmd, d.grand) + "</td></tr>" +
+    "<tr><td>Forfait Mobilités Durables</td><td>" + fmt(d.c_fmd) + "</td><td>" + pctT(d.c_fmd, d.grand) + "</td></tr>" +
     "<tr><td>Versement mobilité</td><td>" + fmt(d.c_vm) + "</td><td>" + tautxt + "</td></tr>" +
     "<tr><td>Frais de déplacement (missions)</td><td>" + fmt(d.c_dep) + "</td><td>" + pctT(d.c_dep, d.grand) + "</td></tr>" +
     "<tr style='background:#e8f5f4'><td><strong>Total mobilité directe</strong></td><td><strong>" + fmt(d.c_mob) + "</strong></td><td>" + pctMS(d.c_mob) + " masse sal.</td></tr>" +
@@ -62,11 +61,11 @@ export function doPrint() {
     "<tr style='background:#e8f5f4'><td><strong>Total coûts ressources humaines</strong></td><td><strong>" + fmt(d.c_rh) + "</strong></td><td>" + pctMS(d.c_rh) + " masse sal.</td></tr>" +
     "<tr style='background:#004A4F;color:white'><td><strong>TOTAL ESTIMÉ</strong></td><td><strong style='color:#3ECDC5'>" + fmt(d.grand) + "</strong></td><td>" + (d.ms_an > 0 ? Math.round(d.grand / d.ms_an * 100) + "% masse sal." : "") + "</td></tr>" +
     "</table>" +
-    "<h2>Plan d’action — Potentiel d’économies</h2>" +
+    "<h2>Plan d’actions — Potentiel d’économies</h2>" +
     "<table><tr><th>Levier</th><th style='color:#3ECDC5'>Économies</th><th>Coût</th><th>Solde net</th></tr>" + ecoRows + "</table>" +
     "<h2>Obligations réglementaires</h2>" +
     (state.nb_sal >= 11 ? "<div class='oblig'>ℹ️ <strong>Versement mobilité</strong> (dès 11 salariés) — " + tautxt + "</div>" : "") +
-    (state.nb_sal >= 50 ? "<div class='oblig'>⚖️ <strong>Accord de mobilité</strong> (dès 50 salariés) — Négociations Annuelles Obligatoires</div>" : "") +
+    (state.nb_sal >= 50 && state.secteur !== "pub" ? "<div class='oblig'>⚖️ <strong>Accord de mobilité</strong> (dès 50 salariés) — Négociations Annuelles Obligatoires</div>" : "") +
     (state.nb_veh >= 100 ? "<div class='oblig'>🟡 <strong>Verdissement de flotte</strong> (+100 véhicules) — 20% électriques en 2024, 40% en 2027</div>" : "") +
     "<footer>Généré par le Calculateur Mobilité Employeur — 2R Aventure · DGITM · CEREMA · 1kmàpied | 2raventure.com</footer>" +
     "<" + "script>window.onload=function(){setTimeout(function(){window.print();},400);}<" + "/script>" +

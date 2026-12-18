@@ -31,7 +31,7 @@ before(async () => {
   // fetch : data/*.json → disque ; autres URL → succès générique (Brevo, Supabase)
   globalThis.fetch = async (url) => {
     const u = String(url);
-    const m = u.match(/^data\/(aom|aomdir|cp|dept|tc)\.json$/);
+    const m = u.match(/^data\/(aom|aomdir|cp|cprt|dept|tc)\.json$/);
     if (m) {
       return {
         ok: true,
@@ -52,30 +52,41 @@ before(async () => {
   await dataMod.loadData();
   document.getElementById("vm_taux_r").value = "2.0";
   document.getElementById("vm_taux_custom_v").textContent = "2.00%";
-  inputs.onDist();
+  inputs.syncDist("r");
   updateModalTips();
-  inputs.onParkType();
+  inputs.onMultiPark();
+  inputs.onMultiVeloPark();
   inputs.onTO();
+  inputs.updateAbsTip();
+  inputs.updateDepSuggest();
   calc();
 });
 
 test("init calcule les KPI et remplit le Bilan", () => {
   assert.ok(state.C.grand > 0, "grand total doit être > 0");
   assert.ok(state.C.ms_an > 0, "masse salariale > 0");
-  assert.equal(document.querySelectorAll("#kpi_direct .bc").length, 8);
-  assert.equal(document.querySelectorAll("#kpi_rh .bc").length, 3);
+  // kpi_direct : flotte, parking, TC, FMD, VM, frais dépl., total (+ prime si >0)
+  assert.ok(document.querySelectorAll("#kpi_direct .bc").length >= 7);
+  // kpi_rh est vidé upstream (coûts RH intégrés au breakdown)
+  assert.equal(document.querySelectorAll("#kpi_rh .bc").length, 0);
   assert.notEqual(document.getElementById("grand_total").textContent, "— €");
   assert.match(document.getElementById("grand_total").textContent, /€/);
+  // Breakdown visuel des coûts rendu
+  assert.ok(document.getElementById("totals_breakdown_box").innerHTML.includes("Répartition des coûts"));
 });
 
-test("plan d'action : 7 leviers rendus avec valeurs", () => {
-  assert.equal(state.ECO_ITEMS.length, 7);
-  assert.equal(document.querySelectorAll("#eco_actions .eco-item").length, 7);
-  assert.match(document.getElementById("total_eco").textContent, /€/);
+test("plan d'action : 8 leviers rendus avec valeurs", () => {
+  assert.equal(state.ECO_ITEMS.length, 8);
+  assert.equal(document.querySelectorAll("#eco_actions .eco-item").length, 8);
+  assert.match(document.getElementById("eco_teaser_val").textContent, /€/);
+});
+
+test("axes d'action ciblés générés dans axes_recap", () => {
+  assert.ok(document.getElementById("axes_recap").innerHTML.length > 0);
 });
 
 test("ressources et FAQ sont peuplées", () => {
-  assert.ok(document.getElementById("res_acc").innerHTML.includes("Annuaire des autorités"));
+  assert.ok(document.getElementById("res_acc").innerHTML.includes("mesaidesvelo"));
   assert.ok(document.querySelectorAll("#faq_acc .acc").length >= 5);
 });
 
@@ -97,17 +108,37 @@ test("lookupAOM : fallback département sur CP inconnu", () => {
   assert.ok(aom === null || aom.name.length > 0);
 });
 
-test("changement de type de parking ne jette pas (régression park_nb_row)", () => {
-  const sel = document.getElementById("type_park");
-  sel.value = "surface";
-  assert.doesNotThrow(() => inputs.onParkType());
-  assert.equal(state.type_park, "surface");
-  assert.notEqual(document.getElementById("park_nb_row").style.display, "none");
+test("lookupAOM : cprt.json fournit le nom AOM exact pour un CP métropole", () => {
+  // 33000 Bordeaux → nom AOM via data/cprt.json
+  const aom = geo.lookupAOM("33000");
+  assert.ok(aom && aom.name.length > 0);
+});
 
-  sel.value = "none";
-  inputs.onParkType();
-  assert.equal(document.getElementById("park_nb_row").style.display, "none");
+test("parking multi-types : surface cochée → nb visible + state dérivé", () => {
+  const chk = document.getElementById("pt_surface");
+  chk.checked = true;
+  document.getElementById("nb_park_surface").value = "120";
+  inputs.onMultiPark();
+  assert.equal(document.getElementById("pt_surface_nb").style.display, "flex");
+  assert.equal(state.type_park, "surface");
+  assert.equal(state.nb_park, 120);
+
+  chk.checked = false;
+  inputs.onMultiPark();
+  assert.equal(document.getElementById("pt_surface_nb").style.display, "none");
   assert.equal(state.nb_park, 0);
+});
+
+test("obligation Huwart : ≥100 places en surface → bloc APER affiché", () => {
+  const chk = document.getElementById("pt_surface");
+  chk.checked = true;
+  document.getElementById("nb_park_surface").value = "150";
+  inputs.onMultiPark();
+  assert.equal(document.getElementById("huwart_ob").style.display, "block");
+  assert.ok(document.getElementById("huwart_ob").innerHTML.includes("APER"));
+  document.getElementById("nb_park_surface").value = "20";
+  inputs.onMultiPark();
+  assert.equal(document.getElementById("huwart_ob").style.display, "none");
 });
 
 test("parts modales se rééquilibrent à 100%", () => {
@@ -116,4 +147,12 @@ test("parts modales se rééquilibrent à 100%", () => {
   const total = ["voit", "tc", "velo", "cov", "aut"]
     .reduce((s, k) => s + parseFloat(document.getElementById("pm_" + k).value), 0);
   assert.ok(Math.abs(total - 100) < 0.5, `total parts modales = ${total}, attendu ~100`);
+});
+
+test("flotte : les pourcentages se rééquilibrent à 100%", () => {
+  document.getElementById("pct_e").value = "90";
+  inputs.onFleet("e");
+  const total = ["e", "d", "el"]
+    .reduce((s, k) => s + parseFloat(document.getElementById("pct_" + k).value), 0);
+  assert.ok(Math.abs(total - 100) < 0.5, `total flotte = ${total}, attendu ~100`);
 });
