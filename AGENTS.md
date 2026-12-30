@@ -12,7 +12,7 @@ UI content is French; amounts are EUR with `fr-FR` formatting.
 
 ## Repo & git flow
 
-- Repo of record: `github.com:2raventure/cout-vehicule` (remote `origin`).
+- Repo of record: `github.com:2R-Aventure/cout-vehicule` (remote `origin`).
   A former ABC-World fork may exist as `abc-fork` — do **not** push there.
 - **`develop`** is the integration branch — all work lands here (or on
   feature branches merged into it).
