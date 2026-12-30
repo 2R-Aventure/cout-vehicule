@@ -1,6 +1,6 @@
 # CalMob backend — API d'ingestion + backoffice
 
-Stack self-hosted sur **leto** qui remplace Supabase : `postgres` + un petit
+Stack self-hosted sur **delos** qui remplace Supabase : `postgres` + un petit
 service `node:http` (`server.js`, dépendance unique : `pg`).
 
 | Surface | URL | Accès |
@@ -13,7 +13,7 @@ service `node:http` (`server.js`, dépendance unique : `pg`).
 Le même processus sert les deux vhosts : les routes sont décidées par path,
 Traefik route `Host(cout-vehicule.…)` et `Host(api.cout-vehicule.…)` vers :3000.
 
-## Déploiement (leto)
+## Déploiement (delos)
 
 Le repo est checkouté sous `~/containers/cout-vehicule` (branche `main`) :
 

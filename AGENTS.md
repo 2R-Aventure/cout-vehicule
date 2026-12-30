@@ -6,7 +6,7 @@ see [README.md](README.md).
 ## What this is
 
 Static web app — **vanilla JS + native ES modules, no build step, no
-framework**. Production is self-hosted on leto at
+framework**. Production is self-hosted on delos at
 `https://cout-vehicule.abc-lab.dev/` (legacy mirror on GitHub Pages).
 UI content is French; amounts are EUR with `fr-FR` formatting.
 
@@ -32,7 +32,7 @@ assets/img, favicon   binary assets
 data/*.json           reference datasets fetched at startup
 js/main.js            entry point — imports everything, binds events, init()
 test/*.test.mjs       node --test + jsdom (dev only)
-compose.yml           leto stack: postgres + api (Traefik labels, proxy net)
+compose.yml           delos stack: postgres + api (Traefik labels, proxy net)
 .env.example          stack secrets template — .env never committed
 backend/server.js     node:http API: POST /snapshots ingest + /admin backoffice
 backend/admin/        static backoffice (Basic Auth via ADMIN_* env)
@@ -92,7 +92,7 @@ fails at `loadData()` (an error banner is shown by design). Use
 - `js/config.js` contains the Brevo form URL and the snapshot store
   endpoint (`STORE.URL` → `api.cout-vehicule.abc-lab.dev`, public
   insert-only — no key embedded). Never add any credential to the repo.
-- Admin/DB credentials live only in the stack `.env` on leto
+- Admin/DB credentials live only in the stack `.env` on delos
   (`ADMIN_USER`, `ADMIN_PASSWORD`, `POSTGRES_PASSWORD` — chmod 600).
 - `services.js` calls are fire-and-forget — they must never throw into or
   block navigation. Consent gating: Brevo/PII only when a step-5 consent
@@ -119,10 +119,10 @@ source dataset — don't hand-edit rows. Shapes are documented in the README.
 ## Release
 
 Merging `develop` → `main` runs `.github/workflows/release.yml`:
-tests → tag `vYYYY.MM.DD` + GitHub Release → **SSH deploy on leto**
+tests → tag `vYYYY.MM.DD` + GitHub Release → **SSH deploy on delos**
 (`git pull && docker compose up -d --build` in
 `~/containers/cout-vehicule`, which tracks `main`). Requires the
-`LETO_SSH_KEY` repo secret (ed25519 key authorized for `debian@leto`
+`DELOS_SSH_KEY` repo secret (ed25519 key authorized for `alex@delos`
 on sshd :2001; host key is pinned in the workflow). The old GitHub
 Pages copy is frozen — it's no longer deployed. After a release,
 verify <https://cout-vehicule.abc-lab.dev/>.
