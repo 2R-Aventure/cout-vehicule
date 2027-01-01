@@ -1,7 +1,9 @@
 # CalMob backend — API d'ingestion + backoffice
 
 Stack self-hosted sur **delos** qui remplace Supabase : `postgres` + un petit
-service `node:http` (`server.js`, dépendance unique : `pg`).
+service `node:http` (`server.js`, dépendance unique : `pg`). En production le
+service tourne comme **binaire natif unique** compilé AOT (voir plus bas) —
+le dev local reste du Node classique.
 
 | Surface | URL | Accès |
 | --- | --- | --- |
@@ -63,6 +65,27 @@ le met à jour sans rebuild.
 3. Vérifier `select count(*) from calmob_snapshots;`, puis mettre à jour
    `STORE.URL` côté front (fait dans `js/config.js`) et décommissionner le
    projet Supabase quand tout est confirmé.
+
+## Image Docker — binaire AOT (bun compile)
+
+L'image finale ne contient **qu'un seul exécutable natif** : `server.js` +
+`pg` + le backoffice `admin/` sont compilés en machine code par `bun compile`
+(AOT, Bun 1.5) et le runtime est distroless — pas de Node, pas de Bun, pas
+de `node_modules`, pas de shell, utilisateur nonroot.
+
+- `admin/` est embarqué dans le système de fichiers virtuel du binaire
+  (`--asset`) — les lectures relatives à `import.meta.url` fonctionnent
+  telles quelles, zéro changement de code.
+- Le front reste un montage runtime (`FRONT_DIR=/srv/front`) — les chemins
+  fs absolus ne sont pas affectés par la compilation.
+- Étage `deps` en Node véritable (`npm ci`) pour honorer exactement
+  `package-lock.json` ; l'étage `oven/bun` ne fait que compiler.
+- Pas de cross-compile AOT : le build à l'intérieur du conteneur cible
+  automatiquement l'arch de delos.
+- Mesuré sur le smoke test local : image 135 Mo vs 239 Mo, RAM au repos
+  ~6 Mio vs ~17 Mio pour le même service sous Node 22.
+- La CI builde l'image à chaque push — une cassure du compile (ex. bump
+  de `pg`) échoue là, pas pendant le déploiement delos.
 
 ## Backups
 
