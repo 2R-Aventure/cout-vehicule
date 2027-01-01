@@ -51,12 +51,10 @@ services:
     networks:
       - internal
       - proxy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/healthz >/dev/null 2>&1 || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    # pas de healthcheck in-container : l'image distroless n'a ni shell
+    # ni wget — un CMD-SHELL ne peut jamais s'exécuter, le conteneur
+    # resterait unhealthy et Traefik ne routerait pas. La supervision
+    # se fait de l'extérieur (/healthz via Traefik).
     labels:
       - traefik.enable=true
       - traefik.docker.network=proxy
