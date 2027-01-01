@@ -25,3 +25,13 @@ jobs:
         run: for f in js/*.js; do node --check "$f"; done
       - name: Smoke tests
         run: node --test test/*.test.mjs
+
+  backend-image:
+    # Le déploiement delos builde l'image sur place — une cassure du
+    # compile AOT (ex. bump de pg) doit échouer ici, pas en production.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build the backend image
+        run: docker build ./backend

@@ -6,7 +6,7 @@ Structure → Déplacements → Flotte & Budget → RH → Contact → Bilan) pr
 an employer mobility assessment: estimated mobility costs, a savings action
 plan, and regulatory obligations (PDME).
 
-Deployed on leto (self-hosted): <https://cout-vehicule.abc-lab.dev/>
+Deployed on delos (self-hosted): <https://cout-vehicule.abc-lab.dev/>
 (frozen legacy copy on GitHub Pages: <https://2raventure.github.io/cout-vehicule/>)
 
 ## Structure
@@ -38,7 +38,7 @@ js/                 ES modules (loaded by index.html via js/main.js)
   pdf.js            export PDF du bilan
   main.js           bootstrap : loadData → bindings → init
 test/               smoke tests (node --test + jsdom, dev only)
-backend/            stack self-hosted (leto) — voir backend/README.md
+backend/            stack self-hosted (delos) — voir backend/README.md
   server.js         API node:http : ingestion /snapshots + backoffice /admin
   admin/            backoffice statique (Basic Auth, export CSV/JSON)
   db/init.sql       DDL calmob_snapshots (init du cluster postgres)
@@ -69,12 +69,12 @@ npm test             # node --test test/*.test.mjs
 - Daily work happens on **`develop`** (or feature branches merged into it).
 - Merging `develop` → **`main`** triggers `.github/workflows/release.yml`:
   smoke tests → tag `vYYYY.MM.DD` (+ GitHub Release with auto notes) →
-  SSH deploy on leto (`git pull && docker compose up -d --build` in
+  SSH deploy on delos (`git pull && docker compose up -d --build` in
   `~/containers/cout-vehicule`).
 - `.github/workflows/ci.yml` runs the same smoke tests on pushes to
   `develop` and on pull requests.
-- **Prerequisite**: `LETO_SSH_KEY` repo secret — ed25519 private key whose
-  public key is in `~debian/.ssh/authorized_keys` on leto (sshd :2001).
+- **Prerequisite**: `DELOS_SSH_KEY` repo secret — ed25519 private key whose
+  public key is in `~alex/.ssh/authorized_keys` on delos (sshd :2001).
 - See [backend/README.md](backend/README.md) for the stack itself.
 
 ## Integrations
@@ -91,7 +91,7 @@ npm test             # node --test test/*.test.mjs
   otherwise the row is anonymous. Silent, never blocks navigation.
 - Content is in French; cost figures are in EUR with `fr-FR` formatting.
 
-## Data store (self-hosted Postgres on leto)
+## Data store (self-hosted Postgres on delos)
 
 Every session that reaches the Bilan step is stored in `calmob_snapshots` —
 a cold store for later analysis (SQL, exports, BI tools). Rows are
@@ -110,7 +110,7 @@ Row shape: a few queryable columns (`email`, `code_postal`, `aom`,
 ### Backoffice
 
 `https://cout-vehicule.abc-lab.dev/admin` — Basic Auth (credentials in the
-stack `.env` on leto). Snapshot list (option "latest per session"),
+stack `.env` on delos). Snapshot list (option "latest per session"),
 per-row JSON detail, CSV/JSON export (`;`-delimited CSV with UTF-8 BOM,
 Excel-FR friendly; the `payload` JSON is exploded into one column per
 field — dot paths like `inputs.nb_sal`, `results.grand`, `contact.email`,
@@ -122,7 +122,7 @@ Filters mirror to the page URL (`/admin/?aom=…&month=…`) for bookmarkable
 per-AOM monthly exports, and the export filename embeds them
 (`calmob-snapshots-2026-11-bordeaux-metropole-<date>.csv`).
 
-### Setup (leto)
+### Setup (delos)
 
 See [backend/README.md](backend/README.md): checkout at
 `~/containers/cout-vehicule` on `main`, `.env` from `.env.example`,

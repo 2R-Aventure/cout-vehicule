@@ -2,11 +2,11 @@ name: Release & Deploy
 
 # Pipeline de release officielle : chaque push sur main (merge de develop)
 # lance les tests, crée un tag daté + une GitHub Release, puis déploie
-# sur leto via SSH (git pull + docker compose up -d --build dans
+# sur delos via SSH (git pull + docker compose up -d --build dans
 # ~/containers/cout-vehicule).
 #
-# Prérequis : secret LETO_SSH_KEY — clé privée ed25519 dont la publique est
-# dans ~debian/.ssh/authorized_keys sur leto (sshd :2001). La clé hôte est
+# Prérequis : secret DELOS_SSH_KEY — clé privée ed25519 dont la publique est
+# dans ~alex/.ssh/authorized_keys sur delos (sshd :2001). La clé hôte est
 # pinnée dans ~/.ssh/known_hosts ci-dessous (ssh-keyscan -p 2001).
 
 on:
@@ -70,11 +70,11 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           cat > ~/.ssh/known_hosts <<'EOF'
-          [leto.abc-lab.dev]:2001 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC30Arr25e+6a+SFkk76j+BE3KFQOVn7aN8nSsVjEw38
+          [delos.abc-lab.dev]:2001 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPhso/HGnh4RtpNIGHks65qDJWOKcPVuN27gH229kEXg
           EOF
-          echo "${{ secrets.LETO_SSH_KEY }}" > ~/.ssh/leto_deploy
-          chmod 600 ~/.ssh/leto_deploy
-      - name: Deploy on leto
+          echo "${{ secrets.DELOS_SSH_KEY }}" > ~/.ssh/delos_deploy
+          chmod 600 ~/.ssh/delos_deploy
+      - name: Deploy on delos
         run: |
-          ssh -i ~/.ssh/leto_deploy -p 2001 debian@leto.abc-lab.dev \
+          ssh -i ~/.ssh/delos_deploy -p 2001 alex@delos.abc-lab.dev \
             'cd ~/containers/cout-vehicule && git pull && docker compose up -d --build'
